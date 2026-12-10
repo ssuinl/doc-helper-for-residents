@@ -21,7 +21,7 @@ export const ALL_LANGS = [...MAIN_LANGS, ...OTHER_LANGS]
 
 const M = {
   ko: {
-    app: '또박',
+    app: '아하',
     chooseLang: '언어를 고르세요',
     otherLangsNote: '아래 언어는 화면 글자는 영어로, 답변은 그 언어로 보여요',
     tabDocs: '내 서류', tabAsk: '질문하기', tabDeadlines: '기한',
@@ -52,6 +52,11 @@ const M = {
     won: '원',
     examples: '예시 질문',
     back: '← 뒤로',
+    sources: '근거 {n}건',
+    dueThisWeek: '이번 주에 낼 것 {n}건',
+    nothingThisWeek: '이번 주에 낼 것은 없어요',
+    ocrTip: '사진 대신 텍스트 파일(txt)로도 올릴 수 있어요',
+    steps: ['서류 사진을 찍어요', '기한과 금액을 정리해요', '내 언어로 물어봐요'],
     err: {
       UNSUPPORTED_FILE: '사진(jpg, png)이나 텍스트 파일만 올릴 수 있어요',
       EMPTY_QUESTION: '질문을 입력해 주세요',
@@ -63,7 +68,7 @@ const M = {
     },
   },
   en: {
-    app: 'ttobak',
+    app: 'Aha!',
     chooseLang: 'Choose your language',
     otherLangsNote: 'For these languages, screen text is in English and answers are in your language',
     tabDocs: 'My papers', tabAsk: 'Ask', tabDeadlines: 'Deadlines',
@@ -94,6 +99,11 @@ const M = {
     won: 'KRW',
     examples: 'Try asking',
     back: '← Back',
+    sources: '{n} sources',
+    dueThisWeek: '{n} to pay this week',
+    nothingThisWeek: 'Nothing due this week',
+    ocrTip: 'You can also upload a text file (txt) instead of a photo',
+    steps: ['Take a photo of a document', 'We sort out due dates and amounts', 'Ask in your language'],
     err: {
       UNSUPPORTED_FILE: 'Only photos (jpg, png) or text files can be uploaded',
       EMPTY_QUESTION: 'Please type a question',
@@ -105,7 +115,7 @@ const M = {
     },
   },
   zh: {
-    app: 'ttobak',
+    app: 'Aha!',
     chooseLang: '请选择语言',
     otherLangsNote: '以下语言的界面文字显示为英语，回答使用该语言',
     tabDocs: '我的文件', tabAsk: '提问', tabDeadlines: '期限',
@@ -136,6 +146,11 @@ const M = {
     won: '韩元',
     examples: '示例问题',
     back: '← 返回',
+    sources: '依据 {n} 条',
+    dueThisWeek: '本周需缴 {n} 项',
+    nothingThisWeek: '本周没有需要缴纳的',
+    ocrTip: '也可以上传文本文件（txt）代替照片',
+    steps: ['拍下文件照片', '整理期限和金额', '用你的语言提问'],
     err: {
       UNSUPPORTED_FILE: '只能上传照片（jpg、png）或文本文件',
       EMPTY_QUESTION: '请输入问题',
@@ -147,7 +162,7 @@ const M = {
     },
   },
   vi: {
-    app: 'ttobak',
+    app: 'Aha!',
     chooseLang: 'Chọn ngôn ngữ',
     otherLangsNote: 'Với các ngôn ngữ dưới đây, chữ trên màn hình là tiếng Anh, câu trả lời bằng ngôn ngữ đó',
     tabDocs: 'Giấy tờ của tôi', tabAsk: 'Hỏi', tabDeadlines: 'Hạn',
@@ -178,6 +193,11 @@ const M = {
     won: 'won',
     examples: 'Câu hỏi mẫu',
     back: '← Quay lại',
+    sources: '{n} nguồn',
+    dueThisWeek: 'Tuần này cần nộp {n} khoản',
+    nothingThisWeek: 'Tuần này không có khoản nào cần nộp',
+    ocrTip: 'Bạn cũng có thể tải tệp văn bản (txt) thay cho ảnh',
+    steps: ['Chụp ảnh giấy tờ', 'Sắp xếp hạn và số tiền', 'Hỏi bằng ngôn ngữ của bạn'],
     err: {
       UNSUPPORTED_FILE: 'Chỉ tải lên được ảnh (jpg, png) hoặc tệp văn bản',
       EMPTY_QUESTION: 'Vui lòng nhập câu hỏi',

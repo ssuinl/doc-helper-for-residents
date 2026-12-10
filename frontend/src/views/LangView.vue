@@ -20,6 +20,9 @@ function pick(code) {
       <Logo :size="44" sub class="brandmark" />
       <h1>Korean paperwork, read <span class="mark">line by line</span> in your language.</h1>
       <p class="lead">Bills, school letters, hospital notices. Ask in your language and see the exact Korean line the answer comes from.</p>
+      <ol class="steps">
+        <li v-for="(s, i) in t('steps')" :key="i"><span class="num">{{ i + 1 }}</span>{{ s }}</li>
+      </ol>
     </header>
 
     <p class="label">{{ t('chooseLang') }} · Choose your language</p>
@@ -36,6 +39,8 @@ function pick(code) {
         {{ l.name }}
       </button>
     </div>
+
+    <p class="powered">Powered by <b>AutoRAG</b> · <b>Qwen</b></p>
   </div>
 </template>
 
@@ -57,6 +62,14 @@ function pick(code) {
 .row.cur { color: var(--accent); }
 .chev { color: var(--faint); transition: transform .15s var(--ease); }
 .row:hover .chev { transform: translateX(2px); }
+.steps { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 8px; }
+.steps li { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+.num {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; flex: none;
+  display: grid; place-items: center; font-family: var(--mono); font-size: 12px;
+}
+.powered { margin: 28px 0 0; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.powered b { color: var(--ink); font-weight: 500; }
 .note { font-size: 13px; color: var(--sub); margin: 22px 4px 10px; }
 .others { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
