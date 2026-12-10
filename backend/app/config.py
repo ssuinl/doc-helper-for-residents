@@ -28,6 +28,10 @@ AUTORAG_MCP_BIN = os.environ.get("AUTORAG_MCP_BIN") or ("autorag-mcp.cmd" if os.
 AUTORAG_TIMEOUT = float(os.environ.get("AUTORAG_TIMEOUT") or 60)  # 검색 1건 제한 시간(초)
 AUTORAG_MCP_START_TIMEOUT = float(os.environ.get("AUTORAG_MCP_START_TIMEOUT") or 180)  # MCP 서버 시작 제한 시간(초)
 
+# 더 찾아보기(에이전트 본 기능, `autorag search`): 시연 색인을 쓰는 에이전트용 설정 파일
+AUTORAG_AGENT_CONFIG = _path("AUTORAG_AGENT_CONFIG", ".autorag/demo_agent.json")
+AUTORAG_AGENT_TIMEOUT = float(os.environ.get("AUTORAG_AGENT_TIMEOUT") or 120)  # 제한 시간(초)
+
 # 서류함(corpus)별 AutoRAG 설정 파일과 서류 폴더
 AUTORAG_CONFIGS = {
     "eval": _path("AUTORAG_CONFIG_EVAL", ".autorag/eval.json"),
