@@ -287,13 +287,16 @@ def cmd_score(args) -> None:
     if AGENT in names:
         runs = read_csv(EVAL / f"tmp_{AGENT}.csv")
         errors = sum(1 for r in runs if r.get("error"))
+        empty = sum(1 for r in runs if not r.get("error") and not r.get("retrieved_ids"))
         md[-1:] = [f"- `{AGENT}`(AutoRAG Agent 본 기능, `autorag search`)는 **표본 {len(runs)}문항**만 **번역 후 검색** 조건으로 실행함"
                    f"(서비스와 같이 `eval/translations.csv`의 한국어 번역문으로 검색, 한국어 질문은 그대로. `autorag_translate`와 같은 조건) "
                    f"(8개 언어 × 무작위 {AGENT_PER_LANG}문항, 시드 {AGENT_SEED}, 결과를 보기 전에 추출해 "
                    f"`eval/agent_sample.csv`에 고정). 질문당 약 45초라 전체 실행이 불가함. "
                    f"에이전트의 검색 기억은 문항 사이에 이어지지 않게 함(시작 전 기억 파일을 비우고, 호출마다 빈 임시 기억 파일을 "
                    f"`--memory-path`로 따로 줌. 같은 질문이 여러 언어로 들어 있어 앞 문항의 기억이 뒤 문항을 돕는 것을 막기 위함). "
-                   f"시간 초과·실행 오류 {errors}건은 오답으로 집계. 다른 검색기와 분모가 다르므로 비율을 직접 비교할 때 주의.",
+                   f"시간 초과(180초)·실행 오류 {errors}건과, 에이전트가 서류함의 서류를 하나도 고르지 않은 {empty}건은 오답으로 집계"
+                   f"(원본 출력을 확인한 문항에서는 에이전트가 서류함 대신 웹 문서만 근거로 골랐음. 실행 모드는 기본값 auto). "
+                   f"다른 검색기와 분모가 다르므로 비율을 직접 비교할 때 주의.",
                    ""]
     md += table("전체", "구분", [("전체", graded)], names)
     md += table("언어 × 검색기 (전체 등급)", "언어", by("lang", LANGS), names)
