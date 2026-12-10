@@ -7,4 +7,4 @@ export const MODELS = {
 }
 
 // 서비스 이름 (한 곳에서만 바꾸면 화면 전체에 반영)
-export const BRAND = { ko: '아하', latin: 'Aha!' }
+export const BRAND = { ko: '아하', latin: 'Aha!', tagline: 'AI paperwork reader for foreigners in Korea', taglineKo: '외국인을 위한 AI 한국 서류 리더' }

@@ -17,11 +17,13 @@ defineProps({ size: { type: Number, default: 28 }, word: { type: Boolean, defaul
       <span class="name">{{ BRAND.ko }}</span>
       <span v-if="sub" class="latin">{{ BRAND.latin }}</span>
     </span>
+    <span v-if="sub" class="tag">{{ BRAND.tagline }}</span>
   </span>
 </template>
 
 <style scoped>
-.logo { display: inline-flex; align-items: center; gap: 8px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tag { flex-basis: 100%; font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0; margin-top: 2px; }
 .word { display: flex; align-items: baseline; gap: 6px; }
 .name { font-weight: 800; letter-spacing: -0.02em; font-size: 1.05em; }
 .latin { font-family: var(--mono); font-size: 0.68em; color: var(--sub); letter-spacing: 0.02em; }
