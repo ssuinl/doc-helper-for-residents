@@ -78,8 +78,11 @@ class AutoRagRetriever:
         results = self._retrieve_mcp(query) if self.mode == "mcp" else self._retrieve_cli(query)
         return _to_chunks(results)
 
-    def search(self, query: str, doc_id: str | None = None) -> list[dict]:
+    def search(self, query: str, doc_id: str | None = None, allowed: set[str] | None = None) -> list[dict]:
+        """allowed를 주면 그 서류의 조각만 남김(남의 서류가 근거에 섞이지 않게 함)."""
         chunks = self.retrieve_chunks(query)
+        if allowed is not None:
+            chunks = [c for c in chunks if c["doc_id"] in allowed]
         if doc_id:
             chunks = [c for c in chunks if c["doc_id"] == doc_id]
         return collapse(chunks)

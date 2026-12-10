@@ -4,7 +4,7 @@ import time
 from functools import lru_cache
 
 from . import llm
-from .documents import load_documents, strip_front_matter
+from .documents import strip_front_matter, visible_documents
 from .retrievers import get_retriever
 from .retrievers.autorag_agent import agent_search
 from .translator import lang_name, translate_question
@@ -48,12 +48,12 @@ def not_found_notice(lang: str) -> str:
 
 
 def answer_question(question: str, lang: str, doc_id: str | None = None,
-                    agent: bool = False) -> tuple[dict, dict]:
+                    agent: bool = False, user_id: str | None = None) -> tuple[dict, dict]:
     """반환: (4.5절 응답, 단계별 걸린 시간·중간 결과). 실패는 LLMError·SearchError·DocNotFound.
 
     agent=True면 검색만 AutoRAG Agent 본 기능으로 바꿈(/ask/agent). 답변 생성·인용 검증은 같음.
     """
-    docs = load_documents(CORPUS)
+    docs = visible_documents(user_id, CORPUS)  # 공용 예시 서류 + 내 서류만 근거로 씀
     if doc_id and doc_id not in docs:
         raise DocNotFound(doc_id)
     info: dict = {}
@@ -68,7 +68,7 @@ def answer_question(question: str, lang: str, doc_id: str | None = None,
         ids = [i for i in agent_search(question_ko) if i in docs and (not doc_id or i == doc_id)]
         results = [{"doc_id": i, "text": docs[i].text, "score": 0.0} for i in ids]
     else:
-        results = get_retriever("autorag", CORPUS).search(question_ko, doc_id)
+        results = get_retriever("autorag", CORPUS).search(question_ko, doc_id, allowed=set(docs))
         if doc_id and not results:
             # 특정 서류 질의인데 검색 조각에 그 서류가 없으면 서류 본문 전체를 근거로 씀
             results = [{"doc_id": doc_id, "text": docs[doc_id].text, "score": 0.0}]
