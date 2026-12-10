@@ -1,4 +1,5 @@
 """Qwen API 호출(OpenAI 호환). temperature 0, 타임아웃, 1회 재시도(명세서 6.1절, 14장)."""
+import base64
 import json
 import logging
 import threading
@@ -34,16 +35,24 @@ def fill(template: str, **values: str) -> str:
     return template
 
 
-def chat(role: str, prompt: str, json_mode: bool = False) -> str:
-    """role: models.json의 키(translate, answer 등). 실패하면 1회 재시도 후 LLMError."""
+def chat(role: str, prompt: str, json_mode: bool = False, image: tuple[bytes, str] | None = None) -> str:
+    """role: models.json의 키(translate, answer 등). 실패하면 1회 재시도 후 LLMError.
+
+    image=(바이트, MIME 종류)를 주면 사진과 함께 보냄(판독기).
+    """
     model = config.MODELS[role]
     kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
+    content = prompt
+    if image is not None:
+        data_url = f"data:{image[1]};base64,{base64.b64encode(image[0]).decode('ascii')}"
+        content = [{"type": "image_url", "image_url": {"url": data_url}}, {"type": "text", "text": prompt}]
+        kwargs["timeout"] = config.QWEN_VISION_TIMEOUT
     last: Exception | None = None
     for attempt in (1, 2):
         t = time.time()
         try:
             res = _client().chat.completions.create(
-                model=model, messages=[{"role": "user", "content": prompt}], temperature=0, **kwargs)
+                model=model, messages=[{"role": "user", "content": content}], temperature=0, **kwargs)
             text = (res.choices[0].message.content or "").strip()
             log.info("[Qwen API] %s %s %.1fs", model, role, time.time() - t)
             if text:
