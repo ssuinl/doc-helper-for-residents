@@ -79,7 +79,7 @@ const segments = computed(() => {
   for (const r of rs) {
     if (r.s < pos) continue // 겹치는 구간은 건너뜀
     if (r.s > pos) out.push({ text: text.slice(pos, r.s) })
-    out.push({ text: text.slice(r.s, r.e), mark: true, strong: r.i === sel.value })
+    out.push({ text: text.slice(r.s, r.e), mark: true, strong: r.i === sel.value, mint: r.i === -1 })
     pos = r.e
   }
   if (pos < text.length) out.push({ text: text.slice(pos) })
@@ -124,13 +124,13 @@ function askAbout() {
         </div>
 
         <div v-if="f.due_date || f.amount != null || f.method" class="fields">
-          <div v-if="f.due_date"><span>{{ t('dueDate') }}</span><b>{{ f.due_date }}</b></div>
-          <div v-if="f.amount != null"><span>{{ t('amount') }}</span><b>{{ fmtNum(f.amount) }} {{ t('won') }}</b></div>
+          <div v-if="f.due_date"><span>{{ t('dueDate') }}</span><b class="mint-val">{{ f.due_date }}</b></div>
+          <div v-if="f.amount != null"><span>{{ t('amount') }}</span><b class="mint-val">{{ fmtNum(f.amount) }} {{ t('won') }}</b></div>
           <div v-if="f.method"><span>{{ t('method') }}</span><b>{{ f.method }}</b></div>
         </div>
 
         <p class="label muted">{{ t('originalKo') }}</p>
-        <div ref="body" class="paper" lang="ko"><template v-for="(seg, i) in segments" :key="i"><span v-if="seg.mark" class="mark" :class="{ strong: seg.strong }">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></div>
+        <div ref="body" class="paper" lang="ko"><template v-for="(seg, i) in segments" :key="i"><span v-if="seg.mark" class="mark" :class="{ strong: seg.strong, mint: seg.mint }">{{ seg.text }}</span><template v-else>{{ seg.text }}</template></template></div>
 
         <button class="btn primary block ask-btn" @click="askAbout">{{ t('askAboutDoc') }}</button>
       </template>
@@ -149,6 +149,7 @@ function askAbout() {
 .fields div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
 .fields span { color: var(--sub); white-space: nowrap; }
 .fields b { text-align: right; }
+.mint-val { background: var(--mint); padding: 0 4px; border-radius: 3px; }
 .label { margin: 14px 0 6px; font-size: 13px; }
 .paper {
   white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
