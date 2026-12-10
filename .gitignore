@@ -10,3 +10,5 @@ docs/인수인계.md
 data/cache/
 .claude/launch.json
 data/demo_docs/uploads/
+.server.pid
+server.log
