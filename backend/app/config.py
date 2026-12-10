@@ -2,6 +2,7 @@
 
 상대 경로는 저장소 루트 기준으로 해석함(Windows·Linux 공통).
 """
+import json
 import os
 from pathlib import Path
 
@@ -36,6 +37,14 @@ DOCS_DIRS = {
     "eval": _path("EVAL_DOCS_DIR", "data/eval_docs"),
     "demo": _path("DEMO_DOCS_DIR", "data/demo_docs"),
 }
+
+# Qwen API(OpenAI 호환). 키와 주소는 .env에만 둠.
+QWEN_API_KEY = os.environ.get("QWEN_API_KEY") or ""
+QWEN_BASE_URL = os.environ.get("QWEN_BASE_URL") or ""
+QWEN_TIMEOUT = float(os.environ.get("QWEN_TIMEOUT") or 45)  # 호출 1회 제한 시간(초)
+# 모델명은 설정 파일(backend/models.json)에만 둠(명세서 6.1절)
+MODELS = json.loads(_path("MODELS_FILE", "backend/models.json").read_text(encoding="utf-8"))
+PROMPTS_DIR = _path("PROMPTS_DIR", "backend/prompts")
 
 # 기본 RAG
 EMBED_MODEL = os.environ.get("EMBED_MODEL") or "Qwen/Qwen3-Embedding-0.6B"
