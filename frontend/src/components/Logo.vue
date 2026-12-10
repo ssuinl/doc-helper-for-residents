@@ -24,7 +24,7 @@ defineProps({ size: { type: Number, default: 28 }, word: { type: Boolean, defaul
 <style scoped>
 .logo { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tag { flex-basis: 100%; font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0; margin-top: 2px; }
-.word { display: flex; align-items: baseline; gap: 6px; }
+.word { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .name { font-weight: 800; letter-spacing: -0.02em; font-size: 1.05em; }
-.latin { font-family: var(--mono); font-size: 0.68em; color: var(--sub); letter-spacing: 0.02em; }
+.latin { font-size: 0.5em; font-weight: 500; color: var(--sub); letter-spacing: 0; white-space: nowrap; }
 </style>
