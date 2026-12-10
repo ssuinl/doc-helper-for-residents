@@ -287,7 +287,8 @@ def cmd_score(args) -> None:
     if AGENT in names:
         runs = read_csv(EVAL / f"tmp_{AGENT}.csv")
         errors = sum(1 for r in runs if r.get("error"))
-        md[-1:] = [f"- `{AGENT}`(AutoRAG Agent 본 기능, `autorag search`)는 **표본 {len(runs)}문항**만 실행함"
+        md[-1:] = [f"- `{AGENT}`(AutoRAG Agent 본 기능, `autorag search`)는 **표본 {len(runs)}문항**만 **번역 후 검색** 조건으로 실행함"
+                   f"(서비스와 같이 `eval/translations.csv`의 한국어 번역문으로 검색, 한국어 질문은 그대로. `autorag_translate`와 같은 조건) "
                    f"(8개 언어 × 무작위 {AGENT_PER_LANG}문항, 시드 {AGENT_SEED}, 결과를 보기 전에 추출해 "
                    f"`eval/agent_sample.csv`에 고정). 질문당 약 45초라 전체 실행이 불가함. "
                    f"에이전트의 검색 기억은 문항 사이에 이어지지 않게 함(시작 전 기억 파일을 비우고, 호출마다 빈 임시 기억 파일을 "
