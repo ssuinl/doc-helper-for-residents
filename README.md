@@ -28,7 +28,9 @@ Build with Qwen: AutoRAG Hackathon 2026 · 자유 아이디어 트랙 · 팀 도
 
 ## 🎬 시연 영상
 
-TODO (YouTube 링크)
+[![MODAK 시연 영상](https://img.youtube.com/vi/Y7qkNbUIatg/hqdefault.jpg)](https://www.youtube.com/watch?v=Y7qkNbUIatg)
+
+[YouTube에서 보기](https://www.youtube.com/watch?v=Y7qkNbUIatg) (3분 이하)
 
 ## 🧠 사용 모델
 
