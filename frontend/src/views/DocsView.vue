@@ -1,8 +1,9 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { t, errText, state } from '../i18n.js'
 import { getDeadlines } from '../api.js'
-import { docsState, loadDocs, uploadFile, removeFailed } from '../store.js'
+import { docsState, loadDocs, uploadFile, removeFailed, askState, submitAsk } from '../store.js'
 import { daysLeftFrom, dueClass, dLabel } from '../utils.js'
 import Icon from '../components/Icon.vue'
 
@@ -11,10 +12,12 @@ const fileInput = ref(null)
 
 // 서류 제목 번역: 목록 API엔 번역 제목이 없어서, 기한 API의 title_translated를 빌려 씀 (API 변경 없음)
 const trTitle = ref({})
+const deadlines = ref([])
 async function loadTitles() {
-  if (state.lang === 'ko') return
   try {
     const rows = await getDeadlines(state.lang)
+    deadlines.value = rows
+    if (state.lang === 'ko') return
     trTitle.value = Object.fromEntries(rows.filter((r) => r.title_translated).map((r) => [r.doc_id, r.title_translated]))
   } catch {
     /* 번역 제목이 없으면 한국어 제목만 보여 줌 */
@@ -39,10 +42,40 @@ function retry(docId) {
   openPicker()
 }
 const stageIdx = (s) => Math.max(0, STAGES.indexOf(s))
+
+// 이번 주(7일 안)에 낼 것 요약
+const thisWeek = computed(() => deadlines.value.filter((r) => r.days_left >= 0 && r.days_left <= 7))
+
+// 여기서 바로 묻기: 질문하기 화면으로 넘기며 전송
+const router = useRouter()
+const quickQ = ref('')
+function quickAsk() {
+  const q = quickQ.value.trim()
+  if (!q) return
+  askState.question = q
+  askState.docId = null
+  askState.docTitle = ''
+  quickQ.value = ''
+  router.push('/ask')
+  submitAsk(state.lang)
+}
 </script>
 
 <template>
   <div>
+    <form class="quick" @submit.prevent="quickAsk">
+      <Icon name="ask" :size="20" class="qi" />
+      <input v-model="quickQ" :placeholder="t('askPlaceholder')" :aria-label="t('tabAsk')" enterkeyhint="send" />
+      <button v-if="quickQ.trim()" class="qsend" type="submit">{{ t('send') }}</button>
+    </form>
+
+    <router-link v-if="deadlines.length" to="/deadlines" class="week" :class="{ calm: !thisWeek.length }">
+      <Icon name="calendar" :size="20" />
+      <span class="wt">{{ thisWeek.length ? t('dueThisWeek', { n: thisWeek.length }) : t('nothingThisWeek') }}</span>
+      <span v-if="thisWeek.length" class="wsum">{{ thisWeek.map((r) => r.days_left === 0 ? 'D-DAY' : 'D-' + r.days_left).join(' · ') }}</span>
+      <Icon name="chevron" :size="16" class="chev" />
+    </router-link>
+
     <button class="btn primary block upload" @click="openPicker"><Icon name="camera" />{{ t('upload') }}</button>
     <p class="muted hint">{{ t('uploadHint') }}</p>
     <input ref="fileInput" type="file" accept=".jpg,.jpeg,.png,.md,.txt,image/jpeg,image/png,text/plain,text/markdown" hidden @change="onFile" />
@@ -68,6 +101,7 @@ const stageIdx = (s) => Math.max(0, STAGES.indexOf(s))
         <!-- 실패 -->
         <div v-else-if="d.status === 'failed'" class="row failed">
           <p class="err">{{ errText(docsState.failed[d.doc_id] || 'OCR_FAILED') }}</p>
+          <p class="muted tip">{{ t('ocrTip') }}</p>
           <button class="btn block" @click="retry(d.doc_id)">{{ t('retry') }}</button>
         </div>
 
@@ -91,6 +125,25 @@ const stageIdx = (s) => Math.max(0, STAGES.indexOf(s))
 </template>
 
 <style scoped>
+.quick {
+  display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: var(--r);
+  padding: 0 6px 0 14px; min-height: 52px; margin-bottom: 10px; border: 1.5px solid transparent; transition: border-color .15s;
+}
+.quick:focus-within { border-color: var(--accent); }
+.qi { color: var(--faint); flex: none; }
+.quick input { flex: 1; min-width: 0; border: none; outline: none; font: inherit; font-size: 16px; background: none; min-height: 48px; }
+.qsend { border: none; background: var(--accent); color: #fff; border-radius: var(--r-s); min-height: 40px; padding: 0 14px; font-weight: 600; }
+.week {
+  display: flex; align-items: center; gap: 10px; background: #fde8e7; color: var(--stamp);
+  border-radius: var(--r); padding: 12px 14px; margin-bottom: 10px; min-height: 52px; font-weight: 600;
+  transition: transform .15s var(--ease);
+}
+.week:hover { transform: translateY(-2px); }
+.week.calm { background: var(--surface); color: var(--sub); font-weight: 500; }
+.wt { flex: none; }
+.wsum { flex: 1; text-align: right; font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.week .chev { flex: none; }
+.tip { margin: 0 0 10px; font-size: 13px; }
 .upload { min-height: 54px; font-size: 17px; }
 .hint { margin: 6px 0 10px; font-size: 13px; text-align: center; }
 .empty { text-align: center; margin-top: 40px; }

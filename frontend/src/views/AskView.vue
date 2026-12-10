@@ -88,12 +88,16 @@ function openCitation(c, i) {
         </div>
         <p class="answer-text">{{ askState.result.answer }}</p>
         <p v-if="askState.result.not_found" class="muted">{{ t('notFoundHint') }}</p>
+        <p v-else-if="cits.length" class="srcline">
+          {{ t('sources', { n: cits.length }) }}
+          <span v-for="(c, i) in cits" :key="i" class="srcnum">{{ i + 1 }}</span>
+        </p>
       </div>
 
       <!-- 근거 카드 (근거 없음이면 숨김) -->
       <template v-if="!askState.result.not_found">
         <button v-for="(c, i) in cits" :key="i" class="card cite" :style="{ borderLeftColor: stripeFor(docIds, c.doc_id) }" @click="openCitation(c, i)">
-          <div class="cite-title">{{ c.title }}</div>
+          <div class="cite-title"><span class="srcnum">{{ i + 1 }}</span>{{ c.title }}</div>
           <div class="quote"><span class="mark">{{ c.quote }}</span></div>
           <div class="go">{{ t('viewOriginal') }}</div>
         </button>
@@ -151,7 +155,12 @@ textarea:focus { outline: none; border-color: var(--accent); }
 }
 .cite:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(11, 12, 14, .07); }
 .cite:active { transform: none; }
-.cite-title { font-size: 13px; color: var(--sub); font-weight: 600; }
+.cite-title { font-size: 13px; color: var(--sub); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.srcline { display: flex; align-items: center; gap: 4px; margin: 10px 0 0; font-size: 13px; color: var(--sub); font-weight: 500; }
+.srcnum {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none;
+  background: var(--accent); color: #fff; font-family: var(--mono); font-size: 11px; font-weight: 500;
+}
 .quote { margin: 6px 0; line-height: 1.7; }
 .go { color: var(--accent); font-size: 14px; font-weight: 600; }
 .agent-btn {
