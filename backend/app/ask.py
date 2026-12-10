@@ -48,12 +48,13 @@ def not_found_notice(lang: str) -> str:
 
 
 def answer_question(question: str, lang: str, doc_id: str | None = None,
-                    agent: bool = False, user_id: str | None = None) -> tuple[dict, dict]:
+                    agent: bool = False, user_id: str | None = None, corpus: str = CORPUS) -> tuple[dict, dict]:
     """반환: (4.5절 응답, 단계별 걸린 시간·중간 결과). 실패는 LLMError·SearchError·DocNotFound.
 
+    corpus는 서비스에서는 항상 시연 서류함. 평가(답변 지표)만 평가용 서류함을 넘김.
     agent=True면 검색만 AutoRAG Agent 본 기능으로 바꿈(/ask/agent). 답변 생성·인용 검증은 같음.
     """
-    docs = visible_documents(user_id, CORPUS)  # 공용 예시 서류 + 내 서류만 근거로 씀
+    docs = visible_documents(user_id, corpus)  # 공용 예시 서류 + 내 서류만 근거로 씀
     if doc_id and doc_id not in docs:
         raise DocNotFound(doc_id)
     info: dict = {}
@@ -68,7 +69,7 @@ def answer_question(question: str, lang: str, doc_id: str | None = None,
         ids = [i for i in agent_search(question_ko, mode=config.AUTORAG_AGENT_MODE) if i in docs and (not doc_id or i == doc_id)]
         results = [{"doc_id": i, "text": docs[i].text, "score": 0.0} for i in ids]
     else:
-        results = get_retriever("autorag", CORPUS).search(question_ko, doc_id, allowed=set(docs))
+        results = get_retriever("autorag", corpus).search(question_ko, doc_id, allowed=set(docs))
         if doc_id and not results:
             # 특정 서류 질의인데 검색 조각에 그 서류가 없으면 서류 본문 전체를 근거로 씀
             results = [{"doc_id": doc_id, "text": docs[doc_id].text, "score": 0.0}]
@@ -78,7 +79,7 @@ def answer_question(question: str, lang: str, doc_id: str | None = None,
 
     if not results:
         # 에이전트도 근거 서류를 못 찾음: 답변 생성 없이 근거 없음 안내
-        info.update({"answer_s": 0.0, "verify_s": 0.0, "cited": 0, "passed": 0,
+        info.update({"answer_s": 0.0, "verify_s": 0.0, "cited": 0, "passed": 0, "first_cited": 0, "first_passed": 0,
                      "regenerated": False, "notice_replaced": False})
         return {"answer": not_found_notice(lang), "not_found": True, "citations": []}, info
 
@@ -90,6 +91,7 @@ def answer_question(question: str, lang: str, doc_id: str | None = None,
     response, stats = verify(raw, docs)
     info["verify_s"] = time.time() - t
     info["regenerated"], info["notice_replaced"] = False, False
+    info["first_cited"], info["first_passed"] = stats["cited"], stats["passed"]  # 재생성 전 기준(인용 통과율)
 
     # 모델은 답을 냈는데 인용이 전부 탈락한 경우: 조건을 강조해 1회만 다시 생성
     if raw.get("not_found") is not True and stats["passed"] == 0:
