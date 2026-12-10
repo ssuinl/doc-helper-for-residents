@@ -94,7 +94,7 @@ export function ask(payload) {
   return call(['AutoRAG', `Qwen API · ${MODELS.translate}`, `Qwen API · ${MODELS.answer}`], () => request('POST', '/ask', { body: payload, timeoutMs: 60000 }), () => mock.ask(payload))
 }
 
-// POST /ask/agent — /ask와 같은 요청·응답, 약 45초
+// POST /ask/agent — /ask와 같은 요청·응답, MCP 방식으로 약 12초 (서버 제한 120초)
 export function askAgent(payload) {
   return call(['AutoRAG Agent', `Qwen API · ${MODELS.agent}`, `Qwen API · ${MODELS.answer}`], () => request('POST', '/ask/agent', { body: payload, timeoutMs: 150000 }), () => mock.askAgent(payload))
 }
