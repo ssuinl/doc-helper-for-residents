@@ -11,6 +11,7 @@ from fastapi import BackgroundTasks, FastAPI, File, Header, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import config, extractor, llm, uploads
@@ -177,3 +178,9 @@ def ask(req: AskRequest, x_user_id: str | None = Header(default=None)):
 @app.post("/ask/agent")
 def ask_agent(req: AskRequest, x_user_id: str | None = Header(default=None)):
     return _ask(req, agent=True, x_user_id=x_user_id)
+
+
+# --- 화면(배포용): frontend/dist가 있으면 / 에서 같이 띄움 ---
+# 맨 마지막에 붙이므로 위의 API 경로가 항상 우선함. 화면은 hash 라우팅이라 index.html만 나오면 됨.
+if (config.FRONTEND_DIST / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=config.FRONTEND_DIST, html=True), name="frontend")
