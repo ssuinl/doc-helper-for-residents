@@ -1,6 +1,7 @@
 // 화면을 옮겨 다녀도 유지되는 상태 (질문·답변, 등록 중인 서류)
 import { reactive } from 'vue'
 import * as api from './api.js'
+import { state as langState } from './i18n.js'
 
 export const askState = reactive({
   question: '',
@@ -59,7 +60,7 @@ const polling = new Set()
 
 export async function loadDocs() {
   try {
-    docsState.list = await api.getDocuments()
+    docsState.list = await api.getDocuments(langState.lang) // 번역 제목(title_translated)을 같이 받음
     docsState.loadError = null
     for (const d of docsState.list) if (d.status === 'processing') poll(d.doc_id)
   } catch (e) {
