@@ -21,7 +21,7 @@ export const ALL_LANGS = [...MAIN_LANGS, ...OTHER_LANGS]
 
 const M = {
   ko: {
-    app: '서류 비서',
+    app: '또박',
     chooseLang: '언어를 고르세요',
     otherLangsNote: '아래 언어는 화면 글자는 영어로, 답변은 그 언어로 보여요',
     tabDocs: '내 서류', tabAsk: '질문하기', tabDeadlines: '기한',
@@ -63,7 +63,7 @@ const M = {
     },
   },
   en: {
-    app: 'Paper Helper',
+    app: 'ttobak',
     chooseLang: 'Choose your language',
     otherLangsNote: 'For these languages, screen text is in English and answers are in your language',
     tabDocs: 'My papers', tabAsk: 'Ask', tabDeadlines: 'Deadlines',
@@ -105,7 +105,7 @@ const M = {
     },
   },
   zh: {
-    app: '文件助手',
+    app: 'ttobak',
     chooseLang: '请选择语言',
     otherLangsNote: '以下语言的界面文字显示为英语，回答使用该语言',
     tabDocs: '我的文件', tabAsk: '提问', tabDeadlines: '期限',
@@ -147,7 +147,7 @@ const M = {
     },
   },
   vi: {
-    app: 'Trợ lý giấy tờ',
+    app: 'ttobak',
     chooseLang: 'Chọn ngôn ngữ',
     otherLangsNote: 'Với các ngôn ngữ dưới đây, chữ trên màn hình là tiếng Anh, câu trả lời bằng ngôn ngữ đó',
     tabDocs: 'Giấy tờ của tôi', tabAsk: 'Hỏi', tabDeadlines: 'Hạn',

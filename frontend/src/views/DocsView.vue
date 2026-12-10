@@ -51,7 +51,7 @@ const stageIdx = (s) => Math.max(0, STAGES.indexOf(s))
 
     <p v-if="docsState.loaded && !docsState.list.length && !docsState.loadError" class="muted empty">{{ t('noDocs') }}</p>
 
-    <ul class="list">
+    <ul v-if="docsState.list.length" class="list">
       <li v-for="d in docsState.list" :key="d.doc_id">
         <!-- 처리 중 -->
         <div v-if="d.status === 'processing'" class="row proc">
@@ -94,18 +94,20 @@ const stageIdx = (s) => Math.max(0, STAGES.indexOf(s))
 .upload { min-height: 54px; font-size: 17px; }
 .hint { margin: 6px 0 10px; font-size: 13px; text-align: center; }
 .empty { text-align: center; margin-top: 40px; }
-.list { list-style: none; margin: 0 -16px; padding: 0; border-top: 1px solid var(--line); }
-.list li { border-bottom: 1px solid var(--line); }
+.list { list-style: none; margin: 6px 0 0; padding: 0; background: var(--surface); border-radius: var(--r); overflow: hidden; }
+.list li + li { border-top: 1px solid var(--line); }
 .row { display: block; padding: 14px 16px; }
-.doc { display: flex; align-items: center; gap: 10px; }
-.doc:hover { background: #f8f9fa; }
+.doc { display: flex; align-items: center; gap: 10px; transition: background .15s; }
+.doc:hover { background: #f6f7f9; }
+.doc:active { background: var(--accent-soft); }
+.doc:hover .chev { transform: translateX(2px); }
 .main { flex: 1; min-width: 0; }
 .meta { display: flex; align-items: center; gap: 8px; }
 .type { font-size: 12.5px; color: var(--sub); }
 .title { font-weight: 700; margin: 3px 0 0; line-height: 1.4; }
 .ko { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
-.chev { color: #b4b9c0; flex: none; }
-.proc { background: #fffdf0; }
+.chev { color: var(--faint); flex: none; transition: transform .15s var(--ease); }
+.proc { background: #fffcea; }
 .proc-head { display: flex; align-items: center; gap: 10px; }
 .step { margin-left: auto; }
 .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 12px; }

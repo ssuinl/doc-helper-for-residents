@@ -1,6 +1,8 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { MAIN_LANGS, OTHER_LANGS, setLang, t, state } from '../i18n.js'
+import Logo from '../components/Logo.vue'
+import Icon from '../components/Icon.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -13,22 +15,24 @@ function pick(code) {
 <template>
   <div class="lang">
     <button v-if="state.lang && route.query.change" class="back" @click="router.push('/documents')">{{ t('back') }}</button>
-    <div class="hero">
-      <p class="brand">서류 비서</p>
-      <p class="pitch">Korean paperwork, explained in your language.<br /><span class="mark">The original line</span> is always shown.</p>
-      <h2>{{ t('chooseLang') }}</h2>
-      <p class="muted">Choose your language · 选择语言 · Chọn ngôn ngữ</p>
-    </div>
 
-    <div class="main">
-      <button v-for="l in MAIN_LANGS" :key="l.code" class="big" :class="{ cur: state.lang === l.code }" @click="pick(l.code)">
-        {{ l.name }}
+    <header class="hero">
+      <Logo :size="44" sub class="brandmark" />
+      <h1>Korean paperwork, read <span class="mark">line by line</span> in your language.</h1>
+      <p class="lead">Bills, school letters, hospital notices. Ask in your language and see the exact Korean line the answer comes from.</p>
+    </header>
+
+    <p class="label">{{ t('chooseLang') }} · Choose your language</p>
+    <div class="group main">
+      <button v-for="l in MAIN_LANGS" :key="l.code" class="row" :class="{ cur: state.lang === l.code }" @click="pick(l.code)">
+        <span>{{ l.name }}</span>
+        <Icon name="chevron" :size="18" class="chev" />
       </button>
     </div>
 
     <p class="note">{{ t('otherLangsNote') }}</p>
     <div class="others">
-      <button v-for="l in OTHER_LANGS" :key="l.code" class="small" :class="{ cur: state.lang === l.code }" @click="pick(l.code)">
+      <button v-for="l in OTHER_LANGS" :key="l.code" class="chip" :class="{ cur: state.lang === l.code }" @click="pick(l.code)">
         {{ l.name }}
       </button>
     </div>
@@ -36,23 +40,31 @@ function pick(code) {
 </template>
 
 <style scoped>
-.back { background: none; border: none; color: var(--blue); padding: 0; min-height: 44px; font-size: 15px; }
-.hero { padding: 36px 0 20px; }
-.brand { font-size: 15px; font-weight: 800; letter-spacing: .02em; margin: 0; }
-.pitch { font-size: 22px; font-weight: 700; line-height: 1.4; margin: 10px 0 28px; }
-.hero h2 { margin: 0 0 2px; font-size: 16px; }
-.main { display: grid; gap: 10px; }
-.big {
-  min-height: 58px; font-size: 19px; font-weight: 700; border-radius: 8px; text-align: left; padding: 0 18px;
-  border: 1px solid var(--line); background: var(--paper);
+.back { background: none; border: none; color: var(--accent); padding: 0; min-height: 44px; font-size: 15px; font-weight: 500; }
+.hero { padding: 40px 4px 28px; animation: rise .6s var(--ease) both; }
+.brandmark { font-size: 24px; }
+.hero h1 { font-size: 30px; line-height: 1.18; letter-spacing: -0.035em; font-weight: 600; margin: 28px 0 12px; }
+.lead { font-size: 16px; color: var(--sub); margin: 0; line-height: 1.5; }
+.label { font-size: 13px; font-weight: 600; color: var(--sub); margin: 8px 4px 8px; }
+.row {
+  width: 100%; min-height: 58px; padding: 0 16px; background: none; border: none; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 600; text-align: left;
+  transition: background .15s;
 }
-.big:hover { border-color: var(--ink); }
-.big.cur { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--ink); }
-.note { font-size: 13px; color: var(--sub); margin: 24px 0 8px; }
+.row:first-child { border-top: none; }
+.row:hover { background: #f6f7f9; }
+.row:active { background: var(--accent-soft); }
+.row.cur { color: var(--accent); }
+.chev { color: var(--faint); transition: transform .15s var(--ease); }
+.row:hover .chev { transform: translateX(2px); }
+.note { font-size: 13px; color: var(--sub); margin: 22px 4px 10px; }
 .others { display: flex; flex-wrap: wrap; gap: 8px; }
-.small {
-  min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line);
-  background: var(--paper); font-size: 15px;
+.chip {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: none; background: var(--surface);
+  font-size: 15px; transition: transform .12s var(--ease), box-shadow .15s;
 }
-.small:hover, .small.cur { border-color: var(--ink); }
+.chip:hover { box-shadow: 0 0 0 1px var(--surface-2); }
+.chip:active { transform: scale(.97); }
+.chip.cur { box-shadow: 0 0 0 1.5px var(--accent); color: var(--accent); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 </style>
