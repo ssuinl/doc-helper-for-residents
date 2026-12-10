@@ -95,6 +95,8 @@ watch(segments, async () => {
 })
 
 const f = computed(() => doc.value?.fields || {})
+// 백엔드가 등록번호·카드번호 등을 ●로 가려 저장함 → 몇 곳을 가렸는지 알려 줌
+const masked = computed(() => ((doc.value?.text || '').match(/●+/g) || []).length)
 function askAbout() {
   router.push({ path: '/ask', query: { doc_id: doc.value.doc_id, title: doc.value.title } })
 }
@@ -123,6 +125,7 @@ function askAbout() {
           </div>
         </div>
 
+        <p v-if="masked" class="masked">{{ t('maskedNote', { n: masked }) }}</p>
         <div v-if="f.due_date || f.amount != null || f.method" class="fields">
           <div v-if="f.due_date"><span>{{ t('dueDate') }}</span><b class="mint-val">{{ f.due_date }}</b></div>
           <div v-if="f.amount != null"><span>{{ t('amount') }}</span><b class="mint-val">{{ fmtNum(f.amount) }} {{ t('won') }}</b></div>
@@ -142,6 +145,7 @@ function askAbout() {
 .back { background: none; border: none; color: var(--accent); padding: 0; min-height: 44px; font-size: 15px; font-weight: 500; }
 .head h2 { font-size: 19px; margin: 6px 0 4px; line-height: 1.4; }
 .meta { display: flex; flex-direction: column; font-size: 13px; }
+.masked { margin: 10px 0 0; padding: 8px 12px; border-radius: var(--r-s); background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600; }
 .fields {
   margin: 14px 0; background: var(--surface); border-radius: var(--r); padding: 12px 16px;
   display: flex; flex-direction: column; gap: 4px;
