@@ -8,6 +8,7 @@
 #        QWEN_BASE_URL=...
 #   3) 더 찾아보기(AutoRAG Agent 본 기능)를 쓰려면 서버에서 AutoRAG의 Dazzi 로그인을 따로 해야 함.
 #      로그인하지 않으면 /ask/agent는 SEARCH_ERROR를 돌려주고, 나머지 기능은 그대로 동작함.
+#      더 찾아보기를 아예 끄려면 .env에 AGENT_ENABLED=0 (이때 /ask/agent는 503 AGENT_DISABLED).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -76,4 +77,4 @@ echo "== 6. 80번 → ${PORT}번 =="
 if ! sudo iptables -t nat -C PREROUTING -p tcp --dport 80 -j REDIRECT --to-port "$PORT" 2>/dev/null; then
   sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port "$PORT"
 fi
-echo "끝. http://<서버 주소>/ 로 접속하세요. 서류 등록을 끄려면 .env에 ALLOW_UPLOAD=0."
+echo "끝. http://<서버 주소>/ 로 접속하세요. 서류 등록을 끄려면 .env에 ALLOW_UPLOAD=0, 더 찾아보기를 끄려면 AGENT_ENABLED=0."

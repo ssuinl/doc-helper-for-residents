@@ -82,7 +82,9 @@ async def _validation_error(request, exc: RequestValidationError):
 # 사용자 분리: 화면이 모든 요청에 X-User-Id를 보냄. owner 없는 공용 예시 서류 + 내 서류만 다룸(헤더가 없으면 공용만).
 @app.get("/documents")
 def list_documents(lang: str = "ko", x_user_id: str | None = Header(default=None)):
-    # lang은 받기만 함. 4.2절 응답에는 번역 항목이 없음(번역 제목은 /deadlines에서 제공).
+    # lang이 한국어가 아니면 항목마다 title_translated를 덧붙임(기한이 없는 서류는 /deadlines에 안 나와
+    # 화면이 번역 제목을 얻을 곳이 없었음). lang이 없거나 ko면 4.2절 예시와 같은 키만 돌려줌.
+    lang = lang.strip().lower() or "ko"
     uid = clean_user_id(x_user_id)
     docs = sorted(visible_documents(uid, CORPUS).values(),
                   key=lambda d: (d.meta.get("received_at") or "", d.doc_id), reverse=True)
@@ -90,9 +92,14 @@ def list_documents(lang: str = "ko", x_user_id: str | None = Header(default=None
     # 처리 중이거나 실패한 내 등록 건을 맨 위에 둠
     pending = [{"doc_id": j["doc_id"], "title": None, "doc_type": None, "due_date": None,
                 "status": j["status"], "stage": j["stage"]} for j in uploads.jobs_of(uid)]
-    return pending + [{"doc_id": d.doc_id, "title": d.title, "doc_type": d.meta.get("doc_type"),
-                       "due_date": fields[d.doc_id]["due_date"], "status": "done", "stage": None}
-                      for d in docs if d.doc_id not in {p["doc_id"] for p in pending}]
+    done = [{"doc_id": d.doc_id, "title": d.title, "doc_type": d.meta.get("doc_type"),
+             "due_date": fields[d.doc_id]["due_date"], "status": "done", "stage": None}
+            for d in docs if d.doc_id not in {p["doc_id"] for p in pending}]
+    if lang != "ko":
+        titles = translate_titles(docs, lang)
+        for item in done:
+            item["title_translated"] = titles[item["doc_id"]]
+    return pending + done
 
 
 # --- POST /documents(명세서 4.3절): 즉시 202, 처리는 백그라운드 ---
@@ -177,6 +184,8 @@ def ask(req: AskRequest, x_user_id: str | None = Header(default=None)):
 # --- POST /ask/agent(명세서 4.5.1절, 더 찾아보기): 요청·응답 모양은 /ask와 같음 ---
 @app.post("/ask/agent")
 def ask_agent(req: AskRequest, x_user_id: str | None = Header(default=None)):
+    if not config.AGENT_ENABLED:
+        raise ApiError(503, "AGENT_DISABLED", "더 찾아보기가 꺼져 있습니다")
     return _ask(req, agent=True, x_user_id=x_user_id)
 
 
