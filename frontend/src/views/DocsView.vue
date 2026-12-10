@@ -141,7 +141,7 @@ function quickAsk() {
 .week:hover { transform: translateY(-2px); }
 .week.calm { background: var(--surface); color: var(--sub); font-weight: 500; }
 .wt { flex: none; }
-.wsum { flex: 1; text-align: right; font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.wsum { flex: 1; text-align: right; font-size: 12px; font-weight: 700; }
 .week .chev { flex: none; }
 .tip { margin: 0 0 10px; font-size: 13px; }
 .upload { min-height: 54px; font-size: 17px; }
