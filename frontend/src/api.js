@@ -27,6 +27,16 @@ function track(labels) {
   }
 }
 
+// 로그인 없이 '내 서류는 나만 보기': 브라우저마다 무작위 ID를 한 번 만들어 저장하고 모든 요청에 붙임
+function userId() {
+  let id = localStorage.getItem('modak_uid')
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '')
+    localStorage.setItem('modak_uid', id)
+  }
+  return id
+}
+
 export class ApiError extends Error {
   constructor(code, status) {
     super(code)
@@ -43,7 +53,7 @@ async function request(method, path, { body, form, timeoutMs = 30000 } = {}) {
     res = await fetch(API_BASE + path, {
       method,
       signal: ctrl.signal,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: { 'X-User-Id': userId(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : form,
     })
   } catch {
