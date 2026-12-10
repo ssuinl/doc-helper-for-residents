@@ -27,7 +27,7 @@ RETRIEVERS = ["base_rag", "base_rag_translate", "autorag", "autorag_translate"]
 LANGS = ["ko", "en", "zh", "vi", "ja", "th", "ne", "uz"]
 Q_TYPES = ["행정용어", "일상어", "여러 서류"]
 NO_ANSWER = "답 없음"
-TRANSLATED = EVAL / "tmp_translated.csv"
+TRANSLATED = EVAL / "translations.csv"
 TOP = 5
 
 
@@ -204,7 +204,7 @@ def cmd_score(args) -> None:
           "- Recall@5: 조각 20개를 서로 다른 서류 5개로 줄인 뒤, 정답 서류가 그 안에 있는 비율(서류 단위)",
           "- 채점: `gold_doc`에 `|`가 있으면 전부 포함해야 정답, `alt_gold_doc`은 하나라도 포함되면 정답, '답 없음'은 제외",
           "- 표의 값은 `정답 수/질문 수 (비율)`",
-          "- `_translate` 검색기는 질문을 한국어로 번역한 뒤 검색함(번역문은 `eval/tmp_translated.csv`에 저장해 두 검색기가 같은 문장을 사용)",
+          "- `_translate` 검색기는 질문을 한국어로 번역한 뒤 검색함(번역문은 `eval/translations.csv`에 저장해 두 검색기가 같은 문장을 사용)",
           ""]
     md += table("전체", "구분", [("전체", graded)], names)
     md += table("언어 × 검색기 (전체 등급)", "언어", by("lang", LANGS), names)
