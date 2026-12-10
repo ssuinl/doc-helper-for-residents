@@ -85,8 +85,8 @@ async function call(labels, realFn, mockFn) {
 }
 
 // GET /documents
-export const getDocuments = () =>
-  USE_MOCK ? mock.getDocuments() : request('GET', '/documents')
+export const getDocuments = (lang) =>
+  USE_MOCK ? mock.getDocuments() : request('GET', lang ? `/documents?lang=${encodeURIComponent(lang)}` : '/documents')
 
 // POST /documents (multipart, file 필드) → 202 {doc_id, status, stage}
 export function postDocument(file) {
