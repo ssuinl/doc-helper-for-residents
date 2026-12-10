@@ -63,6 +63,7 @@ const M = {
     consentBody: '글자를 읽고 답하기 위해 서류 내용이 Qwen(알리바바 클라우드)으로 전송돼요.',
     consentKeep: '주민·외국인등록번호와 카드번호는 저장 전에 가려지고, 올린 서류는 24시간 뒤 자동으로 지워져요.',
     consentOk: '동의하고 올리기', consentNo: '취소',
+    maskedNote: '개인정보 {n}곳을 ●로 가려서 저장했어요',
     err: {
       UNSUPPORTED_FILE: '사진(jpg, png)이나 텍스트 파일만 올릴 수 있어요',
       UPLOAD_DISABLED: '지금은 서류 등록을 쓸 수 없어요. 등록된 예시 서류로 질문해 보세요',
@@ -117,6 +118,7 @@ const M = {
     consentBody: 'To read the text and answer you, the document is sent to Qwen (Alibaba Cloud).',
     consentKeep: 'Registration and card numbers are hidden before saving, and uploads are deleted after 24 hours.',
     consentOk: 'Agree and upload', consentNo: 'Cancel',
+    maskedNote: '{n} pieces of personal info were hidden with ● before saving',
     err: {
       UNSUPPORTED_FILE: 'Only photos (jpg, png) or text files can be uploaded',
       UPLOAD_DISABLED: 'Uploading is not available right now. Try asking about the sample documents',
@@ -171,6 +173,7 @@ const M = {
     consentBody: '为了识别文字并回答问题，文件内容会发送到 Qwen（阿里云）。',
     consentKeep: '身份证号、外国人登录号和卡号会在保存前被遮盖，上传的文件 24 小时后自动删除。',
     consentOk: '同意并上传', consentNo: '取消',
+    maskedNote: '保存前已用 ● 遮盖 {n} 处个人信息',
     err: {
       UNSUPPORTED_FILE: '只能上传照片（jpg、png）或文本文件',
       UPLOAD_DISABLED: '目前无法上传文件。请先用示例文件提问试试',
@@ -225,6 +228,7 @@ const M = {
     consentBody: 'Để đọc chữ và trả lời, nội dung giấy tờ sẽ được gửi đến Qwen (Alibaba Cloud).',
     consentKeep: 'Số đăng ký cư trú và số thẻ được che trước khi lưu, giấy tờ tải lên sẽ tự xóa sau 24 giờ.',
     consentOk: 'Đồng ý và tải lên', consentNo: 'Hủy',
+    maskedNote: 'Đã che {n} chỗ thông tin cá nhân bằng ● trước khi lưu',
     err: {
       UNSUPPORTED_FILE: 'Chỉ tải lên được ảnh (jpg, png) hoặc tệp văn bản',
       UPLOAD_DISABLED: 'Hiện chưa thể tải giấy tờ lên. Hãy thử hỏi về các giấy tờ mẫu',
