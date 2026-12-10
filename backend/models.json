@@ -2,5 +2,6 @@
   "translate": "qwen3.8-flash",
   "answer": "qwen4-max",
   "extract": "qwen4-max",
-  "vision": "qwen4-max"
+  "vision": "qwen4-max",
+  "tts": "qwen3-tts-flash"
 }
