@@ -4,6 +4,8 @@
   .venv\\Scripts\\python.exe eval\\run_eval.py translate                 # 한국어가 아닌 질문을 1번만 번역해 저장
   .venv\\Scripts\\python.exe eval\\run_eval.py search base_rag           # 검색기 1종을 285행 실행
   .venv\\Scripts\\python.exe eval\\run_eval.py search autorag_translate  # 번역 검색기는 저장된 번역문 사용
+  .venv\\Scripts\\python.exe eval\\run_eval.py sample                    # AutoRAG Agent 표본 32문항 추출(고정 시드)
+  .venv\\Scripts\\python.exe eval\\run_eval.py agent                     # 표본을 AutoRAG Agent로 실행
   .venv\\Scripts\\python.exe eval\\run_eval.py score                     # 채점 → results.csv, summary.md
 
 검색 결과는 eval/tmp_<검색기>.csv(qid, lang, retrieved_ids, scores, run_at)에 저장하고, score가 이를 채점함.
@@ -29,6 +31,11 @@ Q_TYPES = ["행정용어", "일상어", "여러 서류"]
 NO_ANSWER = "답 없음"
 TRANSLATED = EVAL / "translations.csv"
 TOP = 5
+# AutoRAG Agent 본 기능은 질문당 약 45초라 표본만 평가(명세서 4.5.1절): 8개 언어 × 무작위 4문항, 고정 시드
+AGENT = "autorag_agent"
+AGENT_SAMPLE = EVAL / "agent_sample.csv"
+AGENT_SEED = 20261210
+AGENT_PER_LANG = 4
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -131,6 +138,64 @@ def cmd_search(args) -> None:
     print(f"검색 완료 → {out.name}", flush=True)
 
 
+# ---------- AutoRAG Agent 표본 평가 ----------
+def cmd_sample(args) -> None:
+    """표본 추출: '답 없음'을 뺀 질문에서 언어별 4문항을 고정 시드로 뽑아 저장. 이미 있으면 다시 뽑지 않음."""
+    import random
+
+    if AGENT_SAMPLE.exists():
+        print(f"이미 있음: {AGENT_SAMPLE.name} ({len(read_csv(AGENT_SAMPLE))}행). 다시 뽑지 않음.")
+        return
+    rng = random.Random(AGENT_SEED)
+    questions = [q for q in load_questions() if q["q_type"] != NO_ANSWER]
+    rows = []
+    for lang in LANGS:
+        pool = sorted(q["qid"] for q in questions if q["lang"] == lang)
+        rows += [[qid, lang] for qid in sorted(rng.sample(pool, AGENT_PER_LANG))]
+    write_csv(AGENT_SAMPLE, ["qid", "lang"], rows)
+    print(f"표본 {len(rows)}행 저장(시드 {AGENT_SEED}) → {AGENT_SAMPLE.name}")
+    for lang in LANGS:
+        print(f"  {lang}: " + ", ".join(r[0] for r in rows if r[1] == lang))
+
+
+def cmd_agent(args) -> None:
+    """표본 문항을 AutoRAG Agent(`autorag search`, 평가용 색인)로 실행. 서비스와 같이 한국어 번역문으로 검색.
+
+    한 행씩 저장하며, 다시 실행하면 오류 없이 끝난 행은 건너뜀.
+    """
+    from app import config
+    from app.retrievers.autorag_agent import agent_search
+    from app.retrievers.common import SearchError
+
+    if not AGENT_SAMPLE.exists():
+        sys.exit("먼저 sample을 실행할 것")
+    if not config.AUTORAG_AGENT_CONFIG_EVAL.exists():
+        sys.exit(f"평가용 에이전트 설정 파일이 없음: {config.AUTORAG_AGENT_CONFIG_EVAL}")
+    sample = [(r["qid"], r["lang"]) for r in read_csv(AGENT_SAMPLE)]
+    questions = {(q["qid"], q["lang"]): q for q in load_questions()}
+    translations = load_translations()
+    out = EVAL / f"tmp_{AGENT}.csv"
+    header = ["qid", "lang", "retrieved_ids", "scores", "run_at", "seconds", "error"]
+    done = {(r["qid"], r["lang"]): r for r in read_csv(out) if not r.get("error")} if out.exists() else {}
+    rows = [[r[h] for h in header] for r in done.values()]
+    t0 = time.time()
+    for i, key in enumerate(sample, 1):
+        if key in done:
+            continue
+        q = questions[key]
+        query = q["question"] if q["lang"] == "ko" else translations[key]
+        t, ids, error = time.time(), [], ""
+        try:
+            ids = agent_search(query, config.AUTORAG_AGENT_CONFIG_EVAL)[:TOP]
+        except SearchError as e:
+            error = str(e)[:120]
+        rows.append([key[0], key[1], "|".join(ids), "", now(), f"{time.time() - t:.1f}", error])
+        write_csv(out, header, rows)
+        print(f"  [{AGENT}] {i}/{len(sample)} {key[0]} {key[1]} {time.time() - t:.0f}s "
+              f"{'오류: ' + error if error else '|'.join(ids) or '근거 없음'} (누적 {time.time() - t0:.0f}s)", flush=True)
+    print(f"에이전트 표본 평가 완료 → {out.name}", flush=True)
+
+
 # ---------- 채점 ----------
 def grade(q: dict, retrieved: list[str]) -> dict:
     """한 질문의 채점. 반환: hit(0/1/None), rank(int/None), found·total(여러 서류 문항의 n/m)."""
@@ -168,14 +233,14 @@ def table(title: str, label: str, groups: list[tuple[str, list[dict]]], names: l
 
 def cmd_score(args) -> None:
     questions = load_questions()
-    names = [n for n in RETRIEVERS if (EVAL / f"tmp_{n}.csv").exists()]
+    names = [n for n in RETRIEVERS + [AGENT] if (EVAL / f"tmp_{n}.csv").exists()]
     if not names:
         sys.exit("채점할 eval/tmp_<검색기>.csv가 없음")
     graded, results = [], []
     for name in names:
         runs = {(r["qid"], r["lang"]): r for r in read_csv(EVAL / f"tmp_{name}.csv")}
         missing = [(q["qid"], q["lang"]) for q in questions if (q["qid"], q["lang"]) not in runs]
-        if missing:
+        if missing and name != AGENT:  # 에이전트는 표본만 실행하므로 나머지 행이 없는 것이 정상
             print(f"주의: {name} 결과에 없는 행 {len(missing)}개(집계에서 빠짐)")
         for q in questions:
             run = runs.get((q["qid"], q["lang"]))
@@ -206,6 +271,14 @@ def cmd_score(args) -> None:
           "- 표의 값은 `정답 수/질문 수 (비율)`",
           "- `_translate` 검색기는 질문을 한국어로 번역한 뒤 검색함(번역문은 `eval/translations.csv`에 저장해 두 검색기가 같은 문장을 사용)",
           ""]
+    if AGENT in names:
+        runs = read_csv(EVAL / f"tmp_{AGENT}.csv")
+        errors = sum(1 for r in runs if r.get("error"))
+        md[-1:] = [f"- `{AGENT}`(AutoRAG Agent 본 기능, `autorag search`)는 **표본 {len(runs)}문항**만 실행함"
+                   f"(8개 언어 × 무작위 {AGENT_PER_LANG}문항, 시드 {AGENT_SEED}, 결과를 보기 전에 추출해 "
+                   f"`eval/agent_sample.csv`에 고정). 질문당 약 45초라 전체 실행이 불가함. "
+                   f"시간 초과·실행 오류 {errors}건은 오답으로 집계. 다른 검색기와 분모가 다르므로 비율을 직접 비교할 때 주의.",
+                   ""]
     md += table("전체", "구분", [("전체", graded)], names)
     md += table("언어 × 검색기 (전체 등급)", "언어", by("lang", LANGS), names)
     md += table("언어 × 검색기 (A등급)", "언어", by("lang", LANGS, a_rows), names)
@@ -244,6 +317,10 @@ def main() -> None:
     p.add_argument("retriever", choices=RETRIEVERS)
     p.add_argument("--tier", choices=["A", "B"], help="해당 등급만 실행(기본: 전체)")
     p.set_defaults(func=cmd_search)
+    p = sub.add_parser("sample")
+    p.set_defaults(func=cmd_sample)
+    p = sub.add_parser("agent")
+    p.set_defaults(func=cmd_agent)
     p = sub.add_parser("score")
     p.set_defaults(func=cmd_score)
     args = ap.parse_args()
