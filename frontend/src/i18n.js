@@ -58,6 +58,7 @@ const M = {
     ocrTip: '사진 대신 텍스트 파일(txt)로도 올릴 수 있어요',
     steps: ['서류 사진을 찍어요', '기한과 금액을 정리해요', '내 언어로 물어봐요'],
     gWeek: '이번 주', gMonth: '이번 달', gLater: '나중에', gPast: '지난 것 {n}건',
+    dueToday: '오늘 마감', overdue: '{n}일 지남',
     err: {
       UNSUPPORTED_FILE: '사진(jpg, png)이나 텍스트 파일만 올릴 수 있어요',
       EMPTY_QUESTION: '질문을 입력해 주세요',
@@ -106,6 +107,7 @@ const M = {
     ocrTip: 'You can also upload a text file (txt) instead of a photo',
     steps: ['Take a photo of a document', 'We sort out due dates and amounts', 'Ask in your language'],
     gWeek: 'This week', gMonth: 'Within a month', gLater: 'Later', gPast: '{n} past',
+    dueToday: 'Due today', overdue: '{n}d overdue',
     err: {
       UNSUPPORTED_FILE: 'Only photos (jpg, png) or text files can be uploaded',
       EMPTY_QUESTION: 'Please type a question',
@@ -154,6 +156,7 @@ const M = {
     ocrTip: '也可以上传文本文件（txt）代替照片',
     steps: ['拍下文件照片', '整理期限和金额', '用你的语言提问'],
     gWeek: '本周', gMonth: '一个月内', gLater: '以后', gPast: '已过期 {n} 项',
+    dueToday: '今天截止', overdue: '已过 {n} 天',
     err: {
       UNSUPPORTED_FILE: '只能上传照片（jpg、png）或文本文件',
       EMPTY_QUESTION: '请输入问题',
@@ -202,6 +205,7 @@ const M = {
     ocrTip: 'Bạn cũng có thể tải tệp văn bản (txt) thay cho ảnh',
     steps: ['Chụp ảnh giấy tờ', 'Sắp xếp hạn và số tiền', 'Hỏi bằng ngôn ngữ của bạn'],
     gWeek: 'Tuần này', gMonth: 'Trong tháng', gLater: 'Sau này', gPast: '{n} khoản đã qua',
+    dueToday: 'Hạn hôm nay', overdue: 'Quá hạn {n} ngày',
     err: {
       UNSUPPORTED_FILE: 'Chỉ tải lên được ảnh (jpg, png) hoặc tệp văn bản',
       EMPTY_QUESTION: 'Vui lòng nhập câu hỏi',

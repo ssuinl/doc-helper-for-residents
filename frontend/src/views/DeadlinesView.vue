@@ -53,7 +53,7 @@ const md = (d) => {
           <div v-if="r.title_translated && r.title_translated !== r.title" class="ko" lang="ko">{{ r.title }}</div>
         </div>
         <div class="right">
-          <span class="badge" :class="dueClass(r.days_left)">{{ r.days_left < 0 ? t('past') : dLabel(r.days_left) }}</span>
+          <span class="badge" :class="dueClass(r.days_left)">{{ dLabel(r.days_left) }}</span>
           <div v-if="r.amount != null" class="amt">{{ fmtNum(r.amount) }}<small> {{ t('won') }}</small></div>
         </div>
       </router-link>

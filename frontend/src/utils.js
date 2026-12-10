@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 export function daysLeftFrom(dateStr) {
   if (!dateStr) return null
   const today = new Date()
@@ -14,10 +15,11 @@ export function dueClass(n) {
   return ''
 }
 
+// 오늘 마감·기한 지남은 글자로, 나머지는 D-n
 export function dLabel(n) {
   if (n == null) return ''
-  if (n === 0) return 'D-DAY'
-  return n > 0 ? `D-${n}` : `D+${-n}`
+  if (n === 0) return t('dueToday')
+  return n > 0 ? `D-${n}` : t('overdue', { n: -n })
 }
 
 export const fmtNum = (n) => (n == null ? '' : n.toLocaleString('ko-KR'))

@@ -80,11 +80,10 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--mono); font-size: 10px; color: var(--faint); background: var(--surface); padding: 1px 6px; border-radius: 4px;
 }
 
-/* 화면 전환: 들어올 때 한 번만 살짝 올라옴 */
-.page-enter-active { transition: opacity .28s var(--ease), transform .28s var(--ease); }
-.page-enter-from { opacity: 0; transform: translateY(8px); }
+/* 화면 전환: 들어올 때 한 번만 살짝 올라옴 (나가는 화면은 기다리지 않음) */
+.page-in { animation: page-in .28s var(--ease) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter-active { transition: none; }
   * { animation-duration: .01ms !important; }
 }
 
