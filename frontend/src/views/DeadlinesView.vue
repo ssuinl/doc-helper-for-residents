@@ -18,8 +18,14 @@ onMounted(async () => {
   }
 })
 
-// 서버가 임박순으로 줌. 지난 기한(음수)만 맨 아래로.
-const sorted = computed(() => [...rows.value.filter((r) => r.days_left >= 0), ...rows.value.filter((r) => r.days_left < 0)])
+// 서버가 임박순으로 줌. 이번 주 / 한 달 안 / 나중에로 묶고, 지난 것은 접어 둠
+const groups = computed(() => [
+  { key: 'gWeek', items: rows.value.filter((r) => r.days_left >= 0 && r.days_left <= 7) },
+  { key: 'gMonth', items: rows.value.filter((r) => r.days_left > 7 && r.days_left <= 31) },
+  { key: 'gLater', items: rows.value.filter((r) => r.days_left > 31) },
+].filter((g) => g.items.length))
+const past = computed(() => rows.value.filter((r) => r.days_left < 0))
+const showPast = ref(false)
 // 12/10처럼 분수로 보이지 않게: 월은 글자로 작게, 일은 크게
 const EN_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const monthLabel = (m) => ({ ko: `${m}월`, zh: `${m}月`, vi: `Th ${m}` }[uiLang.value] || EN_MON[m - 1])
@@ -35,8 +41,10 @@ const md = (d) => {
     <p v-else-if="errorCode" class="err">{{ errText(errorCode) }}</p>
     <p v-else-if="!rows.length" class="muted empty">{{ t('noDeadlines') }}</p>
 
+    <template v-for="g in [...groups, ...(showPast ? [{ key: 'past', items: past }] : [])]" :key="g.key">
+    <p v-if="g.key !== 'past'" class="section-label">{{ t(g.key) }}</p>
     <div class="list">
-      <router-link v-for="r in sorted" :key="r.doc_id" :to="`/documents/${r.doc_id}`" class="row" :class="dueClass(r.days_left)">
+      <router-link v-for="r in g.items" :key="r.doc_id" :to="`/documents/${r.doc_id}`" class="row" :class="dueClass(r.days_left)">
         <div class="date">
           <span class="m">{{ md(r.due_date).m }}</span><span class="d">{{ md(r.due_date).d }}</span>
         </div>
@@ -50,10 +58,22 @@ const md = (d) => {
         </div>
       </router-link>
     </div>
+    </template>
+
+    <button v-if="past.length" class="fold" :aria-expanded="showPast" @click="showPast = !showPast">
+      {{ t('gPast', { n: past.length }) }}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" :class="{ open: showPast }" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
   </div>
 </template>
 
 <style scoped>
+.fold {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 12px;
+  background: none; border: none; color: var(--sub); font-size: 14px; font-weight: 500;
+}
+.fold svg { transition: transform .2s var(--ease); }
+.fold svg.open { transform: rotate(180deg); }
 .empty { text-align: center; margin-top: 40px; }
 .list { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r); overflow: hidden; margin-top: 6px; }
 .list:empty { display: none; }
