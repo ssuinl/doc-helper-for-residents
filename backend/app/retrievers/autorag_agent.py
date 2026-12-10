@@ -55,10 +55,12 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         pass
 
 
-def agent_search(query: str, config_path: Path | None = None, memory_path: Path | None = None) -> list[str]:
+def agent_search(query: str, config_path: Path | None = None, memory_path: Path | None = None,
+                 mode: str | None = None) -> list[str]:
     """에이전트가 근거로 고른 서류의 doc_id 목록(순서 유지, 중복 제거). 근거가 없으면 빈 목록.
 
     config_path를 안 주면 시연용 에이전트 설정을 씀(평가는 평가용 설정을 넘김).
+    mode를 주면 `--mode`로 넘김. 서비스는 local(서류함만, 웹 검색 안 함), 안 주면 AutoRAG 기본값 auto(평가 조건).
     memory_path를 주면 설정 파일의 검색 기억 대신 그 파일을 씀(평가는 호출마다 새 파일을 줘서 기억이 이어지지 않게 함).
     """
     bin_path = shutil.which(config.AUTORAG_BIN)
@@ -68,6 +70,8 @@ def agent_search(query: str, config_path: Path | None = None, memory_path: Path 
            "--json", "--top-k", str(TOP_K)]
     if memory_path is not None:
         cmd += ["--memory-path", str(memory_path)]
+    if mode:
+        cmd += ["--mode", mode]
     t = time.time()
     # 새 프로세스 그룹으로 띄워, 시간 초과 시 하위 프로세스(node)까지 한 번에 끝냄
     group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"

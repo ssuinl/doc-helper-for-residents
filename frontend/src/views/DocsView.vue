@@ -136,8 +136,8 @@ function quickAsk() {
                 {{ dLabel(daysLeftFrom(d.due_date)) }}
               </span>
             </div>
-            <div class="title">{{ trTitle[d.doc_id] || d.title }}</div>
-            <div v-if="trTitle[d.doc_id]" class="ko" lang="ko">{{ d.title }}</div>
+            <div class="title">{{ trTitle[d.doc_id] || d.title_translated || d.title }}</div>
+            <div v-if="trTitle[d.doc_id] || d.title_translated" class="ko" lang="ko">{{ d.title }}</div>
           </div>
           <Icon name="chevron" :size="18" class="chev" />
         </router-link>
