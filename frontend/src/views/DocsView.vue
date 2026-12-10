@@ -29,9 +29,22 @@ onMounted(() => {
   loadTitles()
 })
 
+// 외부 전송 안내: 처음 한 번 동의받고 브라우저에 기억
+const consented = ref(localStorage.getItem('modak_consent') === '1')
+const askConsent = ref(false)
 function openPicker() {
+  if (!consented.value) {
+    askConsent.value = true
+    return
+  }
   fileInput.value.value = ''
   fileInput.value.click()
+}
+function agree() {
+  localStorage.setItem('modak_consent', '1')
+  consented.value = true
+  askConsent.value = false
+  openPicker()
 }
 async function onFile(e) {
   const f = e.target.files?.[0]
@@ -77,7 +90,16 @@ function quickAsk() {
     </router-link>
 
     <button class="btn primary block upload" @click="openPicker"><Icon name="camera" />{{ t('upload') }}</button>
-    <p class="muted hint">{{ t('uploadHint') }}</p>
+    <div v-if="askConsent" class="consent" role="dialog" aria-labelledby="consent-title">
+      <p id="consent-title" class="ct">{{ t('consentTitle') }}</p>
+      <p>{{ t('consentBody') }}</p>
+      <p class="muted">{{ t('consentKeep') }}</p>
+      <div class="cbtns">
+        <button class="btn" @click="askConsent = false">{{ t('consentNo') }}</button>
+        <button class="btn primary" @click="agree">{{ t('consentOk') }}</button>
+      </div>
+    </div>
+    <p v-else class="muted hint">{{ t('uploadHint') }}</p>
     <input ref="fileInput" type="file" accept=".jpg,.jpeg,.png,.md,.txt,image/jpeg,image/png,text/plain,text/markdown" hidden @change="onFile" />
     <p v-if="docsState.uploadError" class="err">{{ errText(docsState.uploadError) }}</p>
     <p v-if="docsState.loadError" class="err">{{ errText(docsState.loadError) }}</p>
@@ -145,6 +167,12 @@ function quickAsk() {
 .week .chev { flex: none; }
 .tip { margin: 0 0 10px; font-size: 13px; }
 .upload { min-height: 54px; font-size: 17px; }
+.consent { background: var(--surface); border-radius: var(--r); padding: 16px; margin: 10px 0 4px; box-shadow: 0 0 0 1.5px var(--accent); }
+.consent p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+.consent .ct { font-weight: 700; }
+.consent .muted { font-size: 13px; }
+.cbtns { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 12px; }
+.cbtns .btn:not(.primary) { background: var(--bg); }
 .hint { margin: 6px 0 10px; font-size: 13px; text-align: center; }
 .empty { text-align: center; margin-top: 40px; }
 .list { list-style: none; margin: 6px 0 0; padding: 0; background: var(--surface); border-radius: var(--r); overflow: hidden; }
