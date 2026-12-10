@@ -6,6 +6,7 @@ from functools import lru_cache
 from . import llm
 from .documents import load_documents, strip_front_matter
 from .retrievers import get_retriever
+from .retrievers.autorag_agent import agent_search
 from .translator import lang_name, translate_question
 from .verifier import verify
 
@@ -46,8 +47,12 @@ def not_found_notice(lang: str) -> str:
     return llm.chat("translate", llm.fill(llm.load_prompt("not_found_notice"), lang_name=lang_name(lang)))
 
 
-def answer_question(question: str, lang: str, doc_id: str | None = None) -> tuple[dict, dict]:
-    """반환: (4.5절 응답, 단계별 걸린 시간·중간 결과). 실패는 LLMError·SearchError·DocNotFound."""
+def answer_question(question: str, lang: str, doc_id: str | None = None,
+                    agent: bool = False) -> tuple[dict, dict]:
+    """반환: (4.5절 응답, 단계별 걸린 시간·중간 결과). 실패는 LLMError·SearchError·DocNotFound.
+
+    agent=True면 검색만 AutoRAG Agent 본 기능으로 바꿈(/ask/agent). 답변 생성·인용 검증은 같음.
+    """
     docs = load_documents(CORPUS)
     if doc_id and doc_id not in docs:
         raise DocNotFound(doc_id)
@@ -58,12 +63,24 @@ def answer_question(question: str, lang: str, doc_id: str | None = None) -> tupl
     info["translate_s"], info["question_ko"] = time.time() - t, question_ko
 
     t = time.time()
-    results = get_retriever("autorag", CORPUS).search(question_ko, doc_id)
-    if doc_id and not results:
-        # 특정 서류 질의인데 검색 조각에 그 서류가 없으면 서류 본문 전체를 근거로 씀
-        results = [{"doc_id": doc_id, "text": docs[doc_id].text, "score": 0.0}]
+    if agent:
+        # 더 찾아보기(4.5.1절): 에이전트가 고른 서류의 본문 전체를 근거로 씀(에이전트 답변 문장은 안 씀)
+        ids = [i for i in agent_search(question_ko) if i in docs and (not doc_id or i == doc_id)]
+        results = [{"doc_id": i, "text": docs[i].text, "score": 0.0} for i in ids]
+    else:
+        results = get_retriever("autorag", CORPUS).search(question_ko, doc_id)
+        if doc_id and not results:
+            # 특정 서류 질의인데 검색 조각에 그 서류가 없으면 서류 본문 전체를 근거로 씀
+            results = [{"doc_id": doc_id, "text": docs[doc_id].text, "score": 0.0}]
     info["search_s"], info["retrieved"] = time.time() - t, [r["doc_id"] for r in results]
-    log.info("[AutoRAG Agent] autorag.search %.1fs → %s", info["search_s"], ", ".join(info["retrieved"]))
+    if not agent:
+        log.info("[AutoRAG Agent] autorag.search %.1fs → %s", info["search_s"], ", ".join(info["retrieved"]))
+
+    if not results:
+        # 에이전트도 근거 서류를 못 찾음: 답변 생성 없이 근거 없음 안내
+        info.update({"answer_s": 0.0, "verify_s": 0.0, "cited": 0, "passed": 0,
+                     "regenerated": False, "notice_replaced": False})
+        return {"answer": not_found_notice(lang), "not_found": True, "citations": []}, info
 
     t = time.time()
     raw = generate_answer(question, lang, results, docs)

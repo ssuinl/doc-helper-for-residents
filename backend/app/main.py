@@ -121,13 +121,23 @@ class AskRequest(BaseModel):
     doc_id: str | None = None
 
 
-@app.post("/ask")
-def ask(req: AskRequest):
+def _ask(req: AskRequest, agent: bool) -> dict:
     question = req.question.strip()
     if not question:
         raise ApiError(400, "EMPTY_QUESTION", "질문을 입력해 주세요")
     try:
-        response, _ = answer_question(question, req.lang.strip().lower() or "ko", req.doc_id or None)
+        response, _ = answer_question(question, req.lang.strip().lower() or "ko", req.doc_id or None, agent=agent)
     except DocNotFound:
         raise ApiError(404, "NOT_FOUND_DOC", "서류를 찾을 수 없습니다")
     return response
+
+
+@app.post("/ask")
+def ask(req: AskRequest):
+    return _ask(req, agent=False)
+
+
+# --- POST /ask/agent(명세서 4.5.1절, 더 찾아보기): 요청·응답 모양은 /ask와 같음 ---
+@app.post("/ask/agent")
+def ask_agent(req: AskRequest):
+    return _ask(req, agent=True)
