@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from . import config
+from . import config, llm
 from .ask import DocNotFound, answer_question
 from .llm import LLMError
 from .retrievers import SearchError
@@ -22,6 +22,8 @@ async def lifespan(app: FastAPI):
         from .retrievers import autorag_mcp
         # 시연용 서버를 미리 띄움(시작 약 35초). 기다리지 않고 바로 요청을 받음.
         autorag_mcp.warm_up("demo")
+    # Qwen 번역·답변 모델에도 짧은 예열 호출을 백그라운드로 1번씩 보냄(첫 호출이 느림)
+    llm.warm_up()
     yield
     if config.AUTORAG_MODE == "mcp":
         from .retrievers import autorag_mcp
