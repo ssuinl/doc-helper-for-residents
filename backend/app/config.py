@@ -53,6 +53,15 @@ PROMPTS_DIR = _path("PROMPTS_DIR", "backend/prompts")
 # Qwen 결과 저장소(기한·금액 추출, 제목 번역). 실행 중 생기는 파일이라 커밋하지 않음.
 CACHE_DIR = _path("CACHE_DIR", "data/cache")
 
+# 서류 등록(명세서 4.3절). 올린 서류는 시연 서류함 아래 uploads 폴더에 저장(커밋 제외)
+UPLOADS_DIR = DOCS_DIRS["demo"] / "uploads"
+ALLOW_UPLOAD = (os.environ.get("ALLOW_UPLOAD") or "1").strip().lower() not in ("0", "false", "no", "off")
+UPLOAD_TTL_HOURS = float(os.environ.get("UPLOAD_TTL_HOURS") or 24)  # 올린 서류 보관 시간
+UPLOAD_MAX_MB = float(os.environ.get("UPLOAD_MAX_MB") or 10)
+# 색인 갱신 뒤 MCP 서버를 항상 다시 띄울지(기본: 새 서류를 못 찾을 때만 다시 띄움)
+MCP_RESTART_AFTER_REFRESH = (os.environ.get("MCP_RESTART_AFTER_REFRESH") or "0").strip().lower() in ("1", "true", "yes", "on")
+QWEN_VISION_TIMEOUT = float(os.environ.get("QWEN_VISION_TIMEOUT") or 90)  # 사진 판독 1회 제한 시간(초)
+
 # 기본 RAG
 EMBED_MODEL = os.environ.get("EMBED_MODEL") or "Qwen/Qwen3-Embedding-0.6B"
 QDRANT_PATH = _path("QDRANT_PATH", ".qdrant")
