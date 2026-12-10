@@ -3,7 +3,7 @@ import logging
 import time
 from functools import lru_cache
 
-from . import llm
+from . import config, llm
 from .documents import strip_front_matter, visible_documents
 from .retrievers import get_retriever
 from .retrievers.autorag_agent import agent_search
@@ -65,7 +65,7 @@ def answer_question(question: str, lang: str, doc_id: str | None = None,
     t = time.time()
     if agent:
         # 더 찾아보기(4.5.1절): 에이전트가 고른 서류의 본문 전체를 근거로 씀(에이전트 답변 문장은 안 씀)
-        ids = [i for i in agent_search(question_ko) if i in docs and (not doc_id or i == doc_id)]
+        ids = [i for i in agent_search(question_ko, mode=config.AUTORAG_AGENT_MODE) if i in docs and (not doc_id or i == doc_id)]
         results = [{"doc_id": i, "text": docs[i].text, "score": 0.0} for i in ids]
     else:
         results = get_retriever("autorag", CORPUS).search(question_ko, doc_id, allowed=set(docs))

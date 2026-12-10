@@ -50,6 +50,7 @@ cat > .autorag/demo_agent.json <<JSON
   "minSync": {"enabled": true, "autoInstall": true},
   "dupey": {"enabled": true},
   "excludeExactDuplicates": true,
+  "webSearch": {"enabled": false},
   "jev": {"backend": "dazzi"},
   "queryDecomposition": {"model": {"provider": "dazzi", "id": "qwen/qwen3.8-flash"}},
   "model": {"provider": "dazzi", "id": "qwen/qwen4-35b-a3b"}
