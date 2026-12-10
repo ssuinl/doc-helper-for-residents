@@ -34,6 +34,10 @@ export async function submitAsk(lang) {
   }
 }
 
+import { AGENT_ENABLED } from './config.js'
+// 빌드 설정으로 꺼졌거나, 서버가 503 AGENT_DISABLED를 주면 버튼을 숨김
+export const agentState = reactive({ on: AGENT_ENABLED })
+
 export async function submitAgent() {
   if (!askState.lastPayload) return
   Object.assign(askState, { agentLoading: true, errorCode: null, agentTried: true })
@@ -42,6 +46,7 @@ export async function submitAgent() {
     askState.viaAgent = true
   } catch (e) {
     askState.errorCode = e.code || 'NETWORK'
+    if (e.code === 'AGENT_DISABLED') agentState.on = false
   } finally {
     askState.agentLoading = false
   }
