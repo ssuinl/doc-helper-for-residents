@@ -65,6 +65,7 @@ const M = {
     consentOk: '동의하고 올리기', consentNo: '취소',
     err: {
       UNSUPPORTED_FILE: '사진(jpg, png)이나 텍스트 파일만 올릴 수 있어요',
+      UPLOAD_DISABLED: '이 서버에서는 사진 등록이 꺼져 있어요',
       EMPTY_QUESTION: '질문을 입력해 주세요',
       NOT_FOUND_DOC: '서류를 찾을 수 없어요',
       OCR_FAILED: '사진의 글자를 읽지 못했어요. 밝은 곳에서 다시 찍어 주세요',
@@ -118,6 +119,7 @@ const M = {
     consentOk: 'Agree and upload', consentNo: 'Cancel',
     err: {
       UNSUPPORTED_FILE: 'Only photos (jpg, png) or text files can be uploaded',
+      UPLOAD_DISABLED: 'Photo upload is turned off on this server',
       EMPTY_QUESTION: 'Please type a question',
       NOT_FOUND_DOC: 'This document could not be found',
       OCR_FAILED: "We couldn't read the photo. Please retake it in good light",
@@ -171,6 +173,7 @@ const M = {
     consentOk: '同意并上传', consentNo: '取消',
     err: {
       UNSUPPORTED_FILE: '只能上传照片（jpg、png）或文本文件',
+      UPLOAD_DISABLED: '此服务器已关闭照片上传',
       EMPTY_QUESTION: '请输入问题',
       NOT_FOUND_DOC: '找不到该文件',
       OCR_FAILED: '无法识别照片中的文字，请在光线充足处重拍',
@@ -224,6 +227,7 @@ const M = {
     consentOk: 'Đồng ý và tải lên', consentNo: 'Hủy',
     err: {
       UNSUPPORTED_FILE: 'Chỉ tải lên được ảnh (jpg, png) hoặc tệp văn bản',
+      UPLOAD_DISABLED: 'Máy chủ này đã tắt chức năng tải ảnh lên',
       EMPTY_QUESTION: 'Vui lòng nhập câu hỏi',
       NOT_FOUND_DOC: 'Không tìm thấy giấy tờ này',
       OCR_FAILED: 'Không đọc được chữ trong ảnh. Hãy chụp lại ở nơi đủ sáng',
