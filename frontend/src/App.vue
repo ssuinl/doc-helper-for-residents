@@ -5,6 +5,7 @@ import { t, state, langName } from './i18n.js'
 import { USE_MOCK } from './api.js'
 import ApiIndicator from './components/ApiIndicator.vue'
 import Icon from './components/Icon.vue'
+import Logo from './components/Logo.vue'
 
 const route = useRoute()
 const isLang = computed(() => route.path === '/')
@@ -21,14 +22,16 @@ const title = computed(() => {
   <div class="phone">
     <header v-if="!isLang" class="topbar">
       <router-link to="/documents" class="home" :aria-label="t('tabDocs')">
-        <span class="brand">{{ t('app') }}</span>
+        <Logo :size="30" :word="false" />
         <span class="page">{{ title }}</span>
       </router-link>
       <router-link class="lang-pill" :to="{ path: '/', query: { change: 1 } }"><Icon name="globe" :size="16" />{{ langName(state.lang) }}</router-link>
     </header>
 
     <main class="content" :class="{ 'no-tabs': isLang }">
-      <router-view />
+      <router-view v-slot="{ Component, route: r }">
+        <transition name="page" mode="out-in"><component :is="Component" :key="r.path" /></transition>
+      </router-view>
     </main>
 
     <nav v-if="!isLang" class="tabs">

@@ -139,11 +139,11 @@ function askAbout() {
 </template>
 
 <style scoped>
-.back { background: none; border: none; color: var(--blue); padding: 0; min-height: 40px; font-size: 15px; }
+.back { background: none; border: none; color: var(--accent); padding: 0; min-height: 44px; font-size: 15px; font-weight: 500; }
 .head h2 { font-size: 19px; margin: 6px 0 4px; line-height: 1.4; }
 .meta { display: flex; flex-direction: column; font-size: 13px; }
 .fields {
-  margin: 14px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 10px 0;
+  margin: 14px 0; background: var(--surface); border-radius: var(--r); padding: 12px 16px;
   display: flex; flex-direction: column; gap: 4px;
 }
 .fields div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
@@ -154,7 +154,7 @@ function askAbout() {
 .paper {
   white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
   font-size: 15.5px; line-height: 1.85;
-  background: #fffdf6; border: 1px solid #ece6cf; border-radius: 10px; padding: 16px;
+  background: var(--paper); border-radius: var(--r); padding: 18px 16px; box-shadow: 0 1px 0 var(--surface-2);
 }
 .ask-btn { margin-top: 16px; }
 .proc { display: flex; gap: 10px; align-items: center; }

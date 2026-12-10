@@ -5,3 +5,6 @@ export const MODELS = {
   vision: 'qwen4-max', // 사진 판독
   agent: 'qwen4-35b-a3b', // 더 찾아보기 Agent
 }
+
+// 서비스 이름 (한 곳에서만 바꾸면 화면 전체에 반영)
+export const BRAND = { ko: '또박', latin: 'ttobak' }

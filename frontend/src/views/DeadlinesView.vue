@@ -55,21 +55,25 @@ const md = (d) => {
 
 <style scoped>
 .empty { text-align: center; margin-top: 40px; }
-.list { display: flex; flex-direction: column; }
+.list { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r); overflow: hidden; margin-top: 6px; }
+.list:empty { display: none; }
 .row {
-  display: flex; align-items: center; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line);
-  min-height: 64px;
+  display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 10px;
+  min-height: 72px; transition: background .15s;
 }
+.row + .row { border-top: 1px solid var(--line); }
+.row:hover { background: #f6f7f9; }
+.row:active { background: var(--accent-soft); }
 .row.past { opacity: .45; }
 .date { width: 48px; flex: none; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 .date .m { font-size: 12px; color: var(--sub); font-weight: 600; }
-.date .d { font-size: 26px; font-weight: 800; }
+.date .d { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; font-family: 'Instrument Sans', sans-serif; }
 .row.red .date .d { color: var(--stamp); }
 .row.orange .date .d { color: var(--orange); }
 .mid { flex: 1; min-width: 0; }
 .tt { font-weight: 700; font-size: 15px; line-height: 1.35; }
 .ko { font-size: 12px; color: var(--sub); margin-top: 2px; }
 .right { text-align: right; flex: none; }
-.amt { font-weight: 700; margin-top: 4px; font-size: 15px; }
+.amt { font-weight: 600; margin-top: 4px; font-size: 15px; font-family: var(--mono); letter-spacing: -0.02em; }
 .amt small { font-weight: 400; color: var(--sub); font-size: 12px; }
 </style>
