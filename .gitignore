@@ -7,3 +7,4 @@ node_modules/
 *.zip
 docs/인수인계.md
 .qdrant/
+data/cache/

@@ -45,6 +45,8 @@ QWEN_TIMEOUT = float(os.environ.get("QWEN_TIMEOUT") or 45)  # 호출 1회 제한
 # 모델명은 설정 파일(backend/models.json)에만 둠(명세서 6.1절)
 MODELS = json.loads(_path("MODELS_FILE", "backend/models.json").read_text(encoding="utf-8"))
 PROMPTS_DIR = _path("PROMPTS_DIR", "backend/prompts")
+# Qwen 결과 저장소(기한·금액 추출, 제목 번역). 실행 중 생기는 파일이라 커밋하지 않음.
+CACHE_DIR = _path("CACHE_DIR", "data/cache")
 
 # 기본 RAG
 EMBED_MODEL = os.environ.get("EMBED_MODEL") or "Qwen/Qwen3-Embedding-0.6B"
