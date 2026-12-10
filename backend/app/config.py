@@ -19,9 +19,13 @@ def _path(name: str, default: str) -> Path:
     return p if p.is_absolute() else ROOT / p
 
 
-# AutoRAG CLI: Windows는 autorag.cmd, 그 외는 autorag. 전체 경로를 넣어도 됨.
+# AutoRAG 호출 방식: mcp(기본, 서버를 띄워 재사용) 또는 cli(매번 실행, 대체 경로)
+AUTORAG_MODE = (os.environ.get("AUTORAG_MODE") or "mcp").lower()
+# 실행 파일: Windows는 .cmd, 그 외는 확장자 없음. 전체 경로를 넣어도 됨.
 AUTORAG_BIN = os.environ.get("AUTORAG_BIN") or ("autorag.cmd" if os.name == "nt" else "autorag")
-AUTORAG_TIMEOUT = float(os.environ.get("AUTORAG_TIMEOUT") or 60)
+AUTORAG_MCP_BIN = os.environ.get("AUTORAG_MCP_BIN") or ("autorag-mcp.cmd" if os.name == "nt" else "autorag-mcp")
+AUTORAG_TIMEOUT = float(os.environ.get("AUTORAG_TIMEOUT") or 60)  # 검색 1건 제한 시간(초)
+AUTORAG_MCP_START_TIMEOUT = float(os.environ.get("AUTORAG_MCP_START_TIMEOUT") or 180)  # MCP 서버 시작 제한 시간(초)
 
 # 서류함(corpus)별 AutoRAG 설정 파일과 서류 폴더
 AUTORAG_CONFIGS = {
