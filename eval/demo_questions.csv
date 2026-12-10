@@ -1,0 +1,7 @@
+id,scene,lang,question,question_ko,expected_doc,expected_span,note
+D1,장면 3,vi,Tiền nước tháng này phải đóng trước ngày nào?,이번 달 물값 언제까지 내?,water_2026_12,납부기한: 2026년 12월 20일,일상어. 서류에는 '상하수도 요금'으로만 적혀 있음
+D2,장면 5,vi,Tôi có được nuôi chó trong nhà không?,집에서 강아지 키워도 돼?,,,서류에 없음. '원문에 없음'이 나와야 함 (시연 서류 6건에 반려동물 내용 없는 것 확인함)
+D3,장면 6,ne,यस महिनाको पानीको बिल कहिलेसम्म तिर्नुपर्छ?,이번 달 물값 언제까지 내?,water_2026_12,납부기한: 2026년 12월 20일,D1과 같은 질문의 네팔어
+D3b,장면 6 대체,uz,Bu oyning suv pulini qachongacha to'lashim kerak?,이번 달 물값 언제까지 내?,water_2026_12,납부기한: 2026년 12월 20일,네팔어 답이 불안정할 때 쓰는 우즈베크어
+D4,예비,vi,Muốn đổi lịch hẹn khám bệnh thì phải làm sao?,병원 예약 바꾸려면 어떻게 해?,hospital_appt_2026_12,예약을 변경하거나 취소하려면 진료 전날 오후 5시까지 예약센터 031-555-0114로 전화하십시오.,병원 서류
+D5,예비,vi,Con tôi được nghỉ đông từ ngày nào?,우리 아이 겨울방학 언제부터야?,school_winter_2026_12,겨울방학 기간: 2027년 1월 1일 ~ 2027년 2월 28일,학교 서류

@@ -1,0 +1,8 @@
+.venv/
+.autorag/
+.env
+_보관/
+__pycache__/
+node_modules/
+*.zip
+docs/인수인계.md
