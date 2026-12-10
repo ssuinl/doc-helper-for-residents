@@ -30,7 +30,7 @@ const title = computed(() => {
 
     <main class="content" :class="{ 'no-tabs': isLang }">
       <router-view v-slot="{ Component, route: r }">
-        <transition name="page" mode="out-in"><component :is="Component" :key="r.path" /></transition>
+        <component :is="Component" :key="r.path" class="page-in" />
       </router-view>
     </main>
 

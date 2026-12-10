@@ -72,7 +72,7 @@ function quickAsk() {
     <router-link v-if="deadlines.length" to="/deadlines" class="week" :class="{ calm: !thisWeek.length }">
       <Icon name="calendar" :size="20" />
       <span class="wt">{{ thisWeek.length ? t('dueThisWeek', { n: thisWeek.length }) : t('nothingThisWeek') }}</span>
-      <span v-if="thisWeek.length" class="wsum">{{ thisWeek.map((r) => r.days_left === 0 ? 'D-DAY' : 'D-' + r.days_left).join(' · ') }}</span>
+      <span v-if="thisWeek.length" class="wsum">{{ thisWeek.map((r) => dLabel(r.days_left)).join(' · ') }}</span>
       <Icon name="chevron" :size="16" class="chev" />
     </router-link>
 
@@ -111,7 +111,7 @@ function quickAsk() {
             <div class="meta">
               <span class="type">{{ t('docType.' + d.doc_type) }}</span>
               <span v-if="d.due_date" class="badge" :class="dueClass(daysLeftFrom(d.due_date))">
-                {{ daysLeftFrom(d.due_date) < 0 ? t('past') : dLabel(daysLeftFrom(d.due_date)) }}
+                {{ dLabel(daysLeftFrom(d.due_date)) }}
               </span>
             </div>
             <div class="title">{{ trTitle[d.doc_id] || d.title }}</div>
