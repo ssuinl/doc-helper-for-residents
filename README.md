@@ -1,11 +1,57 @@
-# MODAK (My Own Document Assistant in Korea)
+<div align="center">
 
-**외국인 주민을 위한 AI 한국 서류 리더.** 한국어 생활 서류를 모국어로 물어보면, 원문의 어느 줄이 근거인지 함께 보여 주는 서류 비서입니다.
+<img src="docs/images/modak-logo.svg" alt="MODAK" width="300">
 
-- 시연 영상: TODO
-- Build with Qwen: AutoRAG Hackathon 2026, 자유 아이디어 트랙, 팀 도로롱 도로롱
+### 외국인 주민을 위한 AI 한국 서류 리더
 
-## 문제
+한국어 생활 서류를 모국어로 물어보면, 원문의 어느 줄이 근거인지 함께 보여 주는 서류 비서입니다.<br>
+**M**y **O**wn **D**ocument **A**ssistant in **K**orea
+
+![Qwen API](https://img.shields.io/badge/Qwen_API-qwen4--max%20%C2%B7%20qwen3.8--flash-615CED)
+![AutoRAG Agent](https://img.shields.io/badge/AutoRAG_Agent-2.17.2-1f2de6)
+![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.14-009688?logo=fastapi&logoColor=white)
+
+[시연 영상](#-시연-영상) · [AutoRAG Agent 사용 위치](#-autorag-agent-사용-위치) · [평가 결과](#-평가-결과) · [실행 방법](#-실행-방법)
+
+Build with Qwen: AutoRAG Hackathon 2026 · 자유 아이디어 트랙 · 팀 도로롱 도로롱
+
+</div>
+
+<p align="center">
+  <img src="docs/images/screen-documents.jpg" alt="내 서류 화면" width="230">
+  &nbsp;
+  <img src="docs/images/screen-ask.jpg" alt="질문하기 화면: 답과 원문 근거" width="230">
+  &nbsp;
+  <img src="docs/images/screen-deadlines.jpg" alt="기한 모아보기 화면" width="230">
+</p>
+
+## 🎬 시연 영상
+
+TODO (YouTube 링크)
+
+## 🧠 사용 모델
+
+| 모델 | 용도 |
+| --- | --- |
+| `qwen3.8-flash` | 질문 번역, 서류 제목 번역 |
+| `qwen4-max` | 답변 생성, 기한·금액 추출, 사진 속 글자 읽기 |
+| `Qwen3-Embedding-0.6B` | 임베딩(비교 기준인 기본 RAG) |
+| `qwen3-tts-flash` | 영상 내레이션 |
+
+모델 이름은 `backend/models.json`에만 둡니다.
+
+## 🔎 AutoRAG Agent 사용 위치
+
+| 기능 | 호출 | 파일 |
+| --- | --- | --- |
+| 기본 검색 `POST /ask` | 계속 떠 있는 `autorag-mcp` 서버의 `autorag.search` 도구 | `backend/app/retrievers/autorag_mcp.py`, `backend/app/retrievers/autorag.py` |
+| 더 찾아보기 `POST /ask/agent` | `autorag search` (에이전트가 검색 계획, 원문 읽기, 근거 판정을 함) | `backend/app/retrievers/autorag_agent.py` |
+| 서류 등록 뒤 색인 갱신 | `autorag lite refresh` | `backend/app/uploads.py` |
+
+더 찾아보기는 에이전트가 고른 서류만 쓰고, 답변과 인용 검증은 기본 검색과 같은 코드를 탑니다(`backend/app/ask.py`).
+
+## 🙋 해결하려는 문제
 
 **한국에 사는 외국인 주민은 266만 명, 총인구의 5.1%이고 4년 연속 늘고 있습니다** ([행정안전부, 2026.10.28](https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=130556)). 체류 외국인은 2026년 10월 말 298만 명으로 300만 명에 가까워졌습니다 ([아주경제, 법무부 인용, 2026.12.07](https://www.ajunews.com/view/20261207150028942)). 2025년 말 기준 베트남은 33만 7,183명(12.1%)으로 중국 다음으로 많은 국적입니다 ([법무부 출입국통계](https://www.immigration.go.kr/moj/2412/subview.do)).
 
@@ -17,7 +63,7 @@
 
 MODAK은 답과 함께 한국어 원문의 근거 문장을 강조해 보여 줍니다. 원문에 없는 내용은 "찾지 못했다"고 답합니다.
 
-## 화면에서 할 수 있는 일
+## ✨ 화면에서 할 수 있는 일
 
 1. **모국어로 묻고 모국어로 답 듣기**: 일상어로 물어도("이번 달 물값 언제까지 내?") 서류에서 근거를 찾아 답합니다.
 2. **근거 확인**: 답 아래 근거 카드를 누르면 원문에서 그 줄을 노란 형광펜으로 보여 줍니다.
@@ -28,49 +74,24 @@ MODAK은 답과 함께 한국어 원문의 근거 문장을 강조해 보여 줍
 
 화면 문구는 한국어·영어·중국어·베트남어 4종이고, 질문과 답은 그 밖의 언어(네팔어, 우즈베크어, 일본어, 태국어 등)로도 됩니다. 휴대폰 세로 화면(폭 390px) 기준이며 UI 라이브러리 없이 Vue로 만들었습니다.
 
-## 어떻게 동작하는지
+## ⚙️ 동작 방식
 
-```
-모국어 질문
-   │  qwen3.8-flash: 한국어로 번역
-   ▼
-AutoRAG Agent 검색 (조각 20개 → 서로 다른 서류 5개)
-   │  qwen4-max: 검색된 원문만 근거로 답변 + 인용 문장
-   ▼
-인용문 검증 (코드): 공백만 정리하고 원문과 글자 그대로 일치할 때만 인정
-   │  전부 탈락하면 1회 다시 생성, 그래도 탈락하면 "찾지 못했다"
-   ▼
-모국어 답변 + 원문에서 근거 문장 강조
+```mermaid
+flowchart TD
+    Q["모국어 질문"] -->|"qwen3.8-flash: 한국어로 번역"| S["AutoRAG Agent 검색<br>조각 20개 → 서로 다른 서류 5개"]
+    S -->|"qwen4-max: 검색된 원문만 근거로 답변 + 인용 문장"| V{"인용문 검증 (코드)<br>원문과 글자 그대로 일치?"}
+    V -->|"일치"| A["모국어 답변 + 원문 근거 강조"]
+    V -->|"전부 탈락"| R["1회 다시 생성<br>그래도 탈락하면 '찾지 못했다'"]
+    A -.->|"더 찾아보기"| G["AutoRAG Agent 본 기능<br>autorag search"]
 ```
 
-서류 등록은 사진 → 글자 읽기(qwen4-max) → 민감한 번호 가리기 → 기한·금액 추출 → 색인 순서로 처리하고, 화면에 단계를 보여 줍니다.
+서류 등록은 사진 → 글자 읽기(`qwen4-max`) → 민감한 번호 가리기 → 기한·금액 추출 → 색인 순서로 처리하고, 화면에 단계를 보여 줍니다.
 
-## 사용 모델
-
-| 모델 | 용도 |
-| --- | --- |
-| `qwen3.8-flash` | 질문 번역, 서류 제목 번역 |
-| `qwen4-max` | 답변 생성, 기한·금액 추출, 사진 속 글자 읽기 |
-| `Qwen3-Embedding-0.6B` | 임베딩(비교 기준인 기본 RAG) |
-| `qwen3-tts-flash` | 영상 내레이션 |
-
-모델 이름은 `backend/models.json`에만 둡니다.
-
-## AutoRAG Agent 사용 위치
-
-| 기능 | 호출 | 파일 |
-| --- | --- | --- |
-| 기본 검색 `POST /ask` | 계속 떠 있는 `autorag-mcp` 서버의 `autorag.search` 도구 | `backend/app/retrievers/autorag_mcp.py`, `backend/app/retrievers/autorag.py` |
-| 더 찾아보기 `POST /ask/agent` | `autorag search` (에이전트가 검색 계획, 원문 읽기, 근거 판정을 함) | `backend/app/retrievers/autorag_agent.py` |
-| 서류 등록 뒤 색인 갱신 | `autorag lite refresh` | `backend/app/uploads.py` |
-
-더 찾아보기는 에이전트가 고른 서류만 쓰고, 답변과 인용 검증은 기본 검색과 같은 코드를 탑니다(`backend/app/ask.py`).
-
-## 결과
+## 📊 평가 결과
 
 평가 서류 21건, 질문 40개를 8개 언어로 옮긴 285행으로 평가했습니다. 질문은 결과를 보기 전에 확정했습니다.
 
-### 검색: Recall@5 ('답 없음'을 뺀 263문항, 8개 언어)
+### 검색 정확도: Recall@5 ('답 없음'을 뺀 263문항, 8개 언어)
 
 | 검색기 | 번역 없이 | 한국어로 번역 후 |
 | --- | --- | --- |
@@ -81,7 +102,7 @@ AutoRAG Agent 검색 (조각 20개 → 서로 다른 서류 5개)
 
 더 찾아보기에 쓰는 에이전트 본 기능은 질문당 약 1분이 걸려 표본 32문항만 돌렸습니다. 기본 설정(웹 검색 켬) 17/32, 서비스 설정(웹 검색 끔) 20/32였습니다. 기본 설정에서는 에이전트가 서류함 대신 웹 문서를 근거로 고르는 경우가 있었습니다. 서비스 설정은 기본 설정 결과를 본 뒤에 추가로 돌린 실험입니다.
 
-### 답변 (96문항, 한·영·중·베 기준)
+### 답변 품질 (96문항, 한·영·중·베 기준)
 
 - 모델이 낸 인용 문장 226개가 모두 원문과 글자 그대로 일치했습니다(226/226).
 - 서류에 답이 없는 질문 6개는 6개 모두 "찾지 못했다"고 답했습니다.
@@ -89,7 +110,7 @@ AutoRAG Agent 검색 (조각 20개 → 서로 다른 서류 5개)
 
 전체 표는 `eval/summary.md`, 실행 방법은 `eval/run_eval.py`에 있습니다.
 
-## 우리가 내린 결정
+## 🧭 우리가 내린 결정
 
 | 결정 | 이유 |
 | --- | --- |
@@ -102,7 +123,7 @@ AutoRAG Agent 검색 (조각 20개 → 서로 다른 서류 5개)
 | 올린 서류는 24시간 뒤 삭제 | 시연 서비스에 남의 서류를 쌓아 두지 않음 |
 | 올린 서류는 올린 사람만 봄 | 브라우저별 ID로 구분. 남의 서류는 목록, 검색, 답변 어디에도 나오지 않음 |
 
-## 실행 방법
+## 🚀 실행 방법
 
 준비: Node 24 이상, Python 3.11 이상, `npm install -g @autorag/librarian`
 
@@ -125,16 +146,14 @@ npm.cmd --prefix frontend run dev
 - 평가와 기본 RAG 비교까지 돌리려면 `requirements.txt`를 설치합니다.
 - 백엔드는 시작 뒤 약 40초 동안 검색 서버를 준비합니다.
 
-## 한계
-
-- 한국어·영어 외 일부 언어 질문은 Google 번역 1종으로 번역·역번역해 유사도(0.70 이상)와 사람 눈 검토로 걸렀습니다. Papago는 유료 키가 필요하고 네팔어·우즈베크어를 지원하지 않아 교차 검증에 쓰지 못했습니다.
-- 더 찾아보기는 30초에서 2분까지 걸리고, 같은 질문에도 결과가 달라질 때가 있습니다.
-
-## 데이터와 사전 준비
+## 📁 데이터와 사전 준비
 
 - 모든 서류는 가상 지자체와 가상 인물로 만든 가상 문서입니다. 주택임대차 표준계약서는 법무부 자료(공공누리 제4유형)를 그대로 썼습니다.
 - 평가셋, 가상 서류, 모델 내려받기, 색인은 행사 전에 준비했습니다. 서비스 코드는 모두 행사 당일에 작성했습니다.
 
-## 팀
+## 👥 팀 도로롱 도로롱
 
-도로롱 도로롱: 이수인(검색, API, 평가), 정은서(기획, 데이터, 화면, 발표)
+| 이름 | 맡은 일 |
+| --- | --- |
+| 이수인 | 개발 명세서, AutoRAG 색인·검색(Lite·MCP·Agent) 연동, Qwen API 연동, FastAPI 백엔드, 서류 등록과 개인정보 가리기, 평가 파이프라인과 채점, 서버 배포 |
+| 정은서 | 서비스 기획과 문제 정의, 평가 데이터 설계(질문 285행, A/B 등급, 번역·역번역 검증), 시연 서류·질문 구성, Vue 화면과 UX, 서비스 이름과 로고(MODAK), 시연 영상 대본·녹화·편집, 발표 |

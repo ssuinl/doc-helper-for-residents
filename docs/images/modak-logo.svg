@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96" role="img" aria-label="MODAK">
+  <rect x="4" y="12" width="72" height="72" rx="19" fill="#1f2de6"/>
+  <rect x="16" y="62" width="46" height="12" rx="3.5" fill="#ffd400" transform="rotate(-5 40 68)"/>
+  <path d="M23 64V34l17 17 17-17v30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="98" y="52" width="232" height="26" fill="#ffd400"/>
+  <text x="104" y="70" font-family="'Instrument Sans','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="58" font-weight="700" letter-spacing="3" fill="#0b0c0e">MODAK</text>
+</svg>
