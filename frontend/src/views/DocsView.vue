@@ -169,5 +169,5 @@ function quickAsk() {
 .bar span.now { background: var(--marker-strong); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .5; } }
 .failed { border-left: 4px solid var(--stamp); background: #fff8f7; }
-.badge.past { opacity: .6; }
+.badge.past { color: #6b717b; }
 </style>
