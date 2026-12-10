@@ -1,0 +1,8 @@
+# 서버 배포용: 서비스(API·화면)만 띄울 때 필요한 패키지.
+# 기본 RAG 비교와 평가에 쓰는 torch, sentence-transformers, qdrant-client, pandas는 뺌(requirements.txt 참조).
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34
+openai==3.66.0
+mcp==2.3.0
+python-dotenv==1.2.4
