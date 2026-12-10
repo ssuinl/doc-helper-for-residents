@@ -53,6 +53,9 @@ PROMPTS_DIR = _path("PROMPTS_DIR", "backend/prompts")
 # Qwen 결과 저장소(기한·금액 추출, 제목 번역). 실행 중 생기는 파일이라 커밋하지 않음.
 CACHE_DIR = _path("CACHE_DIR", "data/cache")
 
+# 화면 빌드 결과(npm run build). 이 폴더가 있으면 백엔드가 / 에서 화면도 같이 띄움(배포용)
+FRONTEND_DIST = _path("FRONTEND_DIST", "frontend/dist")
+
 # 서류 등록(명세서 4.3절). 올린 서류는 시연 서류함 아래 uploads 폴더에 저장(커밋 제외)
 UPLOADS_DIR = DOCS_DIRS["demo"] / "uploads"
 ALLOW_UPLOAD = (os.environ.get("ALLOW_UPLOAD") or "1").strip().lower() not in ("0", "false", "no", "off")
