@@ -104,9 +104,9 @@ export function ask(payload) {
   return call(['AutoRAG', `Qwen API · ${MODELS.translate}`, `Qwen API · ${MODELS.answer}`], () => request('POST', '/ask', { body: payload, timeoutMs: 60000 }), () => mock.ask(payload))
 }
 
-// POST /ask/agent — /ask와 같은 요청·응답, 약 45초 (서버 제한 120초)
+// POST /ask/agent — /ask와 같은 요청·응답, 실제 75~110초 (백엔드 제한 180초, 화면은 190초에 끊음)
 export function askAgent(payload) {
-  return call(['AutoRAG Agent', `Qwen API · ${MODELS.agent}`, `Qwen API · ${MODELS.answer}`], () => request('POST', '/ask/agent', { body: payload, timeoutMs: 150000 }), () => mock.askAgent(payload))
+  return call(['AutoRAG Agent', `Qwen API · ${MODELS.agent}`, `Qwen API · ${MODELS.answer}`], () => request('POST', '/ask/agent', { body: payload, timeoutMs: 190000 }), () => mock.askAgent(payload))
 }
 
 // GET /deadlines?lang=
