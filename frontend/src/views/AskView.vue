@@ -109,6 +109,11 @@ function openCitation(c, i) {
       <Icon name="search" :size="20" />{{ t('agentBtn') }}
     </button>
 
+    <!-- 답이 있어도 더 깊이 찾아볼 수 있게: 작은 글자 버튼 (5-1 대안) -->
+    <button v-if="askState.result && !askState.result.not_found && !askState.agentTried && !askState.agentLoading" class="agent-link" @click="submitAgent">
+      <Icon name="search" :size="16" />{{ t('agentBtn') }}
+    </button>
+
     <div v-if="askState.agentLoading" class="agent-wait">
       <div class="spinner big"></div>
       <p>{{ t('agentWait') }}</p>
@@ -171,6 +176,12 @@ textarea:focus { outline: none; border-color: var(--accent); }
 }
 .agent-btn:hover { background: #22252b; }
 .agent-btn:active { transform: scale(.98); }
+.agent-link {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 4px;
+  background: none; border: none; color: var(--sub); font-size: 14px; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--surface-2);
+}
+.agent-link:hover { color: var(--ink); }
 .agent-wait {
   display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
   padding: 28px 16px; background: var(--surface); border-radius: var(--r); font-weight: 600;
