@@ -65,6 +65,11 @@ def get_fields_many(docs: list[Document]) -> dict[str, dict]:
         return result
 
 
+def remember(doc: Document, info: dict) -> None:
+    """이미 추출한 결과를 저장해 둠(서류 등록 때 같은 본문을 두 번 추출하지 않게 함)."""
+    _cache.set(_key(doc), info)
+
+
 def get_fields(doc: Document) -> dict:
     return get_fields_many([doc])[doc.doc_id]
 
