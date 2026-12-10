@@ -1,0 +1,75 @@
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { t, errText, state, uiLang } from '../i18n.js'
+import { getDeadlines } from '../api.js'
+import { dueClass, dLabel, fmtNum } from '../utils.js'
+
+const rows = ref([])
+const loading = ref(true)
+const errorCode = ref(null)
+
+onMounted(async () => {
+  try {
+    rows.value = await getDeadlines(state.lang)
+  } catch (e) {
+    errorCode.value = e.code || 'NETWORK'
+  } finally {
+    loading.value = false
+  }
+})
+
+// 서버가 임박순으로 줌. 지난 기한(음수)만 맨 아래로.
+const sorted = computed(() => [...rows.value.filter((r) => r.days_left >= 0), ...rows.value.filter((r) => r.days_left < 0)])
+// 12/10처럼 분수로 보이지 않게: 월은 글자로 작게, 일은 크게
+const EN_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const monthLabel = (m) => ({ ko: `${m}월`, zh: `${m}月`, vi: `Th ${m}` }[uiLang.value] || EN_MON[m - 1])
+const md = (d) => {
+  const [, m, day] = d.split('-').map(Number)
+  return { m: monthLabel(m), d: day }
+}
+</script>
+
+<template>
+  <div>
+    <div v-if="loading" class="spinner"></div>
+    <p v-else-if="errorCode" class="err">{{ errText(errorCode) }}</p>
+    <p v-else-if="!rows.length" class="muted empty">{{ t('noDeadlines') }}</p>
+
+    <div class="list">
+      <router-link v-for="r in sorted" :key="r.doc_id" :to="`/documents/${r.doc_id}`" class="row" :class="dueClass(r.days_left)">
+        <div class="date">
+          <span class="m">{{ md(r.due_date).m }}</span><span class="d">{{ md(r.due_date).d }}</span>
+        </div>
+        <div class="mid">
+          <div class="tt">{{ r.title_translated || r.title }}</div>
+          <div v-if="r.title_translated && r.title_translated !== r.title" class="ko" lang="ko">{{ r.title }}</div>
+        </div>
+        <div class="right">
+          <span class="badge" :class="dueClass(r.days_left)">{{ r.days_left < 0 ? t('past') : dLabel(r.days_left) }}</span>
+          <div v-if="r.amount != null" class="amt">{{ fmtNum(r.amount) }}<small> {{ t('won') }}</small></div>
+        </div>
+      </router-link>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.empty { text-align: center; margin-top: 40px; }
+.list { display: flex; flex-direction: column; }
+.row {
+  display: flex; align-items: center; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line);
+  min-height: 64px;
+}
+.row.past { opacity: .45; }
+.date { width: 48px; flex: none; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.date .m { font-size: 12px; color: var(--sub); font-weight: 600; }
+.date .d { font-size: 26px; font-weight: 800; }
+.row.red .date .d { color: var(--stamp); }
+.row.orange .date .d { color: var(--orange); }
+.mid { flex: 1; min-width: 0; }
+.tt { font-weight: 700; font-size: 15px; line-height: 1.35; }
+.ko { font-size: 12px; color: var(--sub); margin-top: 2px; }
+.right { text-align: right; flex: none; }
+.amt { font-weight: 700; margin-top: 4px; font-size: 15px; }
+.amt small { font-weight: 400; color: var(--sub); font-size: 12px; }
+</style>
