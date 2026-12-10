@@ -39,6 +39,10 @@ AGENT = "autorag_agent"
 AGENT_SAMPLE = EVAL / "agent_sample.csv"
 AGENT_SEED = 20261210
 AGENT_PER_LANG = 4
+# 추가 실험: 서비스 설정(--mode local, 웹 검색 끔)으로 같은 표본을 실행. 원래 결과(tmp_autorag_agent.csv)와 따로 저장
+AGENT_LOCAL = "autorag_agent_local"
+AGENT_LOCAL_CONFIG = ROOT / ".autorag" / "eval_agent_local.json"
+ANSWERS = EVAL / "answers.csv"
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -172,12 +176,16 @@ def cmd_agent(args) -> None:
 
     if not AGENT_SAMPLE.exists():
         sys.exit("먼저 sample을 실행할 것")
-    if not config.AUTORAG_AGENT_CONFIG_EVAL.exists():
-        sys.exit(f"평가용 에이전트 설정 파일이 없음: {config.AUTORAG_AGENT_CONFIG_EVAL}")
+    local = getattr(args, "local", False)
+    name = AGENT_LOCAL if local else AGENT
+    agent_config = AGENT_LOCAL_CONFIG if local else config.AUTORAG_AGENT_CONFIG_EVAL
+    mode = "local" if local else None  # 원래 평가는 AutoRAG 기본값(auto) 그대로
+    if not agent_config.exists():
+        sys.exit(f"평가용 에이전트 설정 파일이 없음: {agent_config}")
     sample = [(r["qid"], r["lang"]) for r in read_csv(AGENT_SAMPLE)]
     questions = {(q["qid"], q["lang"]): q for q in load_questions()}
     translations = load_translations()
-    out = EVAL / f"tmp_{AGENT}.csv"
+    out = EVAL / f"tmp_{name}.csv"
     header = ["qid", "lang", "retrieved_ids", "scores", "run_at", "seconds", "error"]
     # 다시 실행하면 연결 오류로 실패한 행만 다시 돌림. 끝난 행과 시간 초과 행은 그대로 둠(시간 초과는 에이전트의 결과로 봄)
     done = {(r["qid"], r["lang"]): r for r in read_csv(out)
@@ -185,7 +193,7 @@ def cmd_agent(args) -> None:
     rows = [[r[h] for h in header] for r in done.values()]
     # 검색 기억이 문항 사이에 이어지지 않게 함: 같은 qid가 여러 언어로 들어 있어 앞 문항의 기억이 뒤 문항을 도울 수 있음.
     # 설정 파일의 기억 파일을 비우고, 호출마다 새 임시 폴더의 빈 기억 파일(--memory-path)을 따로 줌.
-    configured = Path(json.loads(config.AUTORAG_AGENT_CONFIG_EVAL.read_text(encoding="utf-8")).get("memoryPath") or "")
+    configured = Path(json.loads(agent_config.read_text(encoding="utf-8")).get("memoryPath") or "")
     if configured.name:
         for stale in configured.parent.glob(configured.name + "*"):
             stale.unlink()
@@ -199,16 +207,134 @@ def cmd_agent(args) -> None:
         t, ids, error = time.time(), [], ""
         tmp_dir = Path(tempfile.mkdtemp(prefix="agent_mem_"))
         try:
-            ids = agent_search(query, config.AUTORAG_AGENT_CONFIG_EVAL, tmp_dir / "memory.json")[:TOP]
+            ids = agent_search(query, agent_config, tmp_dir / "memory.json", mode=mode)[:TOP]
         except SearchError as e:
             error = str(e)[:120]
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
         rows.append([key[0], key[1], "|".join(ids), "", now(), f"{time.time() - t:.1f}", error])
         write_csv(out, header, rows)
-        print(f"  [{AGENT}] {i}/{len(sample)} {key[0]} {key[1]} {time.time() - t:.0f}s "
+        print(f"  [{name}] {i}/{len(sample)} {key[0]} {key[1]} {time.time() - t:.0f}s "
               f"{'오류: ' + error if error else '|'.join(ids) or '근거 없음'} (누적 {time.time() - t0:.0f}s)", flush=True)
     print(f"에이전트 표본 평가 완료 → {out.name}", flush=True)
+
+
+# ---------- 답변 지표(명세서 8.2절) ----------
+def cmd_answers(args) -> None:
+    """A등급 질문을 서비스 /ask와 같은 흐름(번역 → AutoRAG 검색 → 답변 → 인용 검증)으로 실행. 서류함만 평가용.
+
+    한 행씩 eval/answers.csv에 저장하며, 다시 실행하면 오류 없이 끝난 행은 건너뜀.
+    """
+    from app.ask import answer_question
+
+    questions = [q for q in load_questions() if q["tier"] == "A"]
+    header = ["qid", "lang", "q_type", "question_ko", "retrieved_ids", "not_found", "first_cited", "first_passed",
+              "regenerated", "notice_replaced", "cited_docs", "gold_cited", "answer", "seconds", "error", "run_at"]
+    done = {(r["qid"], r["lang"]): r for r in read_csv(ANSWERS) if not r.get("error")} if ANSWERS.exists() else {}
+    rows = {k: [r[h] for h in header] for k, r in done.items()}
+    lock, t0 = threading.Lock(), time.time()
+
+    def work(q: dict) -> None:
+        key = (q["qid"], q["lang"])
+        if key in done:
+            return
+        t = time.time()
+        try:
+            res, info = answer_question(q["question"], q["lang"], corpus="eval")
+            cited = list(dict.fromkeys(c["doc_id"] for c in res["citations"]))
+            gold = set(split(q["gold_doc"])) | set(split(q["alt_gold_doc"]))
+            row = [q["qid"], q["lang"], q["q_type"], info["question_ko"], "|".join(info["retrieved"]),
+                   int(res["not_found"]), info["first_cited"], info["first_passed"], int(info["regenerated"]),
+                   int(info["notice_replaced"]), "|".join(cited), int(any(d in gold for d in cited)),
+                   " ".join(res["answer"].split()), f"{time.time() - t:.1f}", "", now()]
+        except Exception as e:  # noqa: BLE001
+            row = [q["qid"], q["lang"], q["q_type"], "", "", "", "", "", "", "", "", "", "", f"{time.time() - t:.1f}",
+                   repr(e)[:150], now()]
+        with lock:
+            rows[key] = row
+            order = [rows[(x["qid"], x["lang"])] for x in questions if (x["qid"], x["lang"]) in rows]
+            write_csv(ANSWERS, header, order)
+            print(f"  [answers] {len(rows)}/{len(questions)} {key[0]} {key[1]} {row[13]}s "
+                  f"{'오류 ' + row[14] if row[14] else 'not_found=' + str(row[5])} (누적 {time.time() - t0:.0f}s)", flush=True)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        list(pool.map(work, questions))
+    print(f"답변 실행 완료 → {ANSWERS.name}", flush=True)
+
+
+def ratio(n: int, d: int) -> str:
+    return f"{n}/{d} ({100 * n / d:.0f}%)" if d else "-"
+
+
+def answer_section() -> list[str]:
+    """summary.md의 '답변 지표' 절. answers.csv가 없으면 빈 목록."""
+    if not ANSWERS.exists():
+        return []
+    rows = read_csv(ANSWERS)
+    errors = [r for r in rows if r["error"]]
+    rows = [r for r in rows if not r["error"]]
+
+    def line(label: str, rs: list[dict]) -> str:
+        ans = [r for r in rs if r["q_type"] != NO_ANSWER]
+        none = [r for r in rs if r["q_type"] == NO_ANSWER]
+        with_cite = [r for r in ans if r["not_found"] == "0" and r["cited_docs"]]
+        return "| " + " | ".join([
+            label, str(len(rs)),
+            ratio(sum(int(r["first_passed"]) for r in rs), sum(int(r["first_cited"]) for r in rs)),
+            ratio(len(with_cite), len(ans)),
+            ratio(sum(int(r["gold_cited"]) for r in with_cite), len(with_cite)),
+            ratio(sum(1 for r in none if r["not_found"] == "1"), len(none)),
+            str(sum(int(r["regenerated"]) for r in rs))]) + " |"
+
+    md = ["## 답변 지표 (명세서 8.2절)", "",
+          f"- 대상: A등급 {len(rows) + len(errors)}행. 서비스 `/ask`와 같은 흐름(질문 번역 → AutoRAG 검색 → 답변 생성 → 인용문 검증)이며 "
+          "서류함만 평가용(`data/eval_docs`)으로 바꿈. 행별 결과는 `eval/answers.csv`. 사람 채점 없이 코드로 산출",
+          "- ① 인용 통과율: 모델이 낸 인용 중 원문과 글자 그대로 일치해 검증을 통과한 비율(재생성 전 첫 답변 기준)",
+          "- ② 근거 있는 답: '답 없음'이 아닌 질문 중 최종 답이 통과한 인용을 1개 이상 가진 비율",
+          "- ③ 정답 서류 인용: ②의 답 중 인용한 서류에 `gold_doc` 또는 `alt_gold_doc`이 하나라도 있는 비율",
+          "- ④ 근거 없음 정확도: '답 없음' 질문(Q30~Q32) 중 `not_found: true`로 답한 비율",
+          "- ⑤ 재생성: 인용이 전부 탈락해 답변을 1회 다시 만든 횟수",
+          f"- 실행 오류로 빠진 행: {len(errors)}건", "",
+          "| 구분 | 행 | ① 인용 통과율 | ② 근거 있는 답 | ③ 정답 서류 인용 | ④ 근거 없음 정확도 | ⑤ 재생성 |",
+          "| --- | --- | --- | --- | --- | --- | --- |", line("전체", rows)]
+    md += [line(lang, [r for r in rows if r["lang"] == lang]) for lang in LANGS if any(r["lang"] == lang for r in rows)]
+    md += ["", "읽을 때 주의할 점",
+           "- **③은 \"인용한 서류 중 정답 서류가 하나라도 있는가\"만 봄.** 답의 내용이 맞는지는 채점하지 않았음. "
+           "여러 서류 문항도 정답 서류 중 하나만 인용하면 통과임.",
+           "- **A등급만 실행함.** 한국어·영어가 80행이고, 번역 후 검색이 이미 100%인 조건임. "
+           "B등급 언어(네팔어, 우즈베크어 등)의 답변 품질은 이 표로 말할 수 없음.",
+           "- **인용이 한 번도 탈락하지 않아서** 재생성과 안내 교체 경로는 이 실험에서 한 번도 쓰이지 않았음.",
+           "- '답 없음' 6행은 모두 \"서류에서 찾지 못했다\"는 답과 `not_found: true`로 나왔음."]
+    return md + [""]
+
+
+def agent_local_section(questions: list[dict]) -> list[str]:
+    """추가 실험(서비스 설정) 결과. 원래 표본 결과와 섞지 않고 따로 적음. results.csv에는 넣지 않음."""
+    path = EVAL / f"tmp_{AGENT_LOCAL}.csv"
+    if not path.exists():
+        return []
+    qs = {(q["qid"], q["lang"]): q for q in questions}
+    base = {(r["qid"], r["lang"]): r for r in read_csv(EVAL / f"tmp_{AGENT}.csv")}
+    runs = read_csv(path)
+
+    def hits(rs: list[dict]) -> int:
+        return sum(grade(qs[(r["qid"], r["lang"])], split(r["retrieved_ids"]))["hit"] or 0 for r in rs)
+
+    secs = [float(r["seconds"]) for r in runs]
+    md = ["## 추가 실험: 서비스 설정(웹 검색 끔)", "",
+          f"- 위 `{AGENT}` 결과(기본 설정: auto 모드, 웹 검색 켜짐)는 그대로 두고, 같은 표본 {len(runs)}문항을 서비스의 더 찾아보기와 같은 설정"
+          "(`--mode local`, 설정 파일 `webSearch.enabled: false`, 호출마다 빈 기억 파일)으로 따로 실행함. "
+          "원래 결과를 본 뒤에 한 실험이므로 주 결과로 쓰지 않음. 행별 결과는 `eval/tmp_autorag_agent_local.csv`(`results.csv`에는 넣지 않음)",
+          f"- 시간 초과·실행 오류 {sum(1 for r in runs if r.get('error'))}건, 서류 미선택 "
+          f"{sum(1 for r in runs if not r.get('error') and not r.get('retrieved_ids'))}건은 오답으로 집계. "
+          f"질문당 평균 {sum(secs) / len(secs):.0f}초, 최대 {max(secs):.0f}초", "",
+          "| 언어 | 기본 설정(위 결과) | 서비스 설정(웹 검색 끔) |", "| --- | --- | --- |"]
+    for label, keep in [("전체", lambda r: True)] + [(lang, lambda r, lang=lang: r["lang"] == lang) for lang in LANGS]:
+        rs = [r for r in runs if keep(r)]
+        bs = [base[(r["qid"], r["lang"])] for r in rs if (r["qid"], r["lang"]) in base]
+        if rs:
+            md.append(f"| {label} | {ratio(hits(bs), len(bs))} | {ratio(hits(rs), len(rs))} |")
+    return md + [""]
 
 
 # ---------- 채점 ----------
@@ -324,6 +450,8 @@ def cmd_score(args) -> None:
             vals.append(f"{sum(1 / r['rank'] for r in rows if r['rank']) / len(rows):.3f}" if rows else "-")
         md.append(f"| {n} | " + " | ".join(vals) + " |")
     md.append("")
+    md += agent_local_section(questions)
+    md += answer_section()
     (EVAL / "summary.md").write_text("\n".join(md), encoding="utf-8")
     print(f"채점 완료: 검색기 {len(names)}종 → results.csv({len(results)}행), summary.md")
 
@@ -342,7 +470,11 @@ def main() -> None:
     p = sub.add_parser("sample")
     p.set_defaults(func=cmd_sample)
     p = sub.add_parser("agent")
+    p.add_argument("--local", action="store_true", help="추가 실험: 서비스 설정(--mode local, 웹 검색 끔)으로 실행")
     p.set_defaults(func=cmd_agent)
+    p = sub.add_parser("answers")
+    p.add_argument("--workers", type=int, default=3)
+    p.set_defaults(func=cmd_answers)
     p = sub.add_parser("score")
     p.set_defaults(func=cmd_score)
     args = ap.parse_args()
