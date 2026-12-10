@@ -31,7 +31,9 @@ AUTORAG_MCP_START_TIMEOUT = float(os.environ.get("AUTORAG_MCP_START_TIMEOUT") or
 # 더 찾아보기(에이전트 본 기능, `autorag search`): 시연 색인을 쓰는 에이전트용 설정 파일
 AUTORAG_AGENT_CONFIG = _path("AUTORAG_AGENT_CONFIG", ".autorag/demo_agent.json")
 AUTORAG_AGENT_CONFIG_EVAL = _path("AUTORAG_AGENT_CONFIG_EVAL", ".autorag/eval_agent.json")  # 표본 평가용
-AUTORAG_AGENT_TIMEOUT =float(os.environ.get("AUTORAG_AGENT_TIMEOUT") or 180)  # 제한 시간(초)
+# 서비스의 더 찾아보기 실행 모드. local = 서류함만 검색(사용자 질문이 웹 검색으로 나가지 않게 함)
+AUTORAG_AGENT_MODE = (os.environ.get("AUTORAG_AGENT_MODE") or "local").strip()
+AUTORAG_AGENT_TIMEOUT = float(os.environ.get("AUTORAG_AGENT_TIMEOUT") or 180)  # 제한 시간(초)
 
 # 서류함(corpus)별 AutoRAG 설정 파일과 서류 폴더
 AUTORAG_CONFIGS = {
