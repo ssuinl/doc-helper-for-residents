@@ -2,7 +2,7 @@
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { t, errText, state } from '../i18n.js'
-import { askState, submitAsk, submitAgent } from '../store.js'
+import { askState, submitAsk, submitAgent, agentState } from '../store.js'
 import { stripeFor } from '../utils.js'
 import Icon from '../components/Icon.vue'
 
@@ -105,12 +105,12 @@ function openCitation(c, i) {
     </template>
 
     <!-- 근거 없음 → Agent로 더 찾아보기 (화면 폭 가득) -->
-    <button v-if="askState.result?.not_found && !askState.agentTried && !askState.agentLoading" class="agent-btn" @click="submitAgent">
+    <button v-if="agentState.on && askState.result?.not_found && !askState.agentTried && !askState.agentLoading" class="agent-btn" @click="submitAgent">
       <Icon name="search" :size="20" />{{ t('agentBtn') }}
     </button>
 
     <!-- 답이 있어도 더 깊이 찾아볼 수 있게: 작은 글자 버튼 (5-1 대안) -->
-    <button v-if="askState.result && !askState.result.not_found && !askState.agentTried && !askState.agentLoading" class="agent-link" @click="submitAgent">
+    <button v-if="agentState.on && askState.result && !askState.result.not_found && !askState.agentTried && !askState.agentLoading" class="agent-link" @click="submitAgent">
       <Icon name="search" :size="16" />{{ t('agentBtn') }}
     </button>
 
