@@ -55,12 +55,15 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         pass
 
 
-def agent_search(query: str) -> list[str]:
-    """에이전트가 근거로 고른 서류의 doc_id 목록(순서 유지, 중복 제거). 근거가 없으면 빈 목록."""
+def agent_search(query: str, config_path: Path | None = None) -> list[str]:
+    """에이전트가 근거로 고른 서류의 doc_id 목록(순서 유지, 중복 제거). 근거가 없으면 빈 목록.
+
+    config_path를 안 주면 시연용 에이전트 설정을 씀(평가는 평가용 설정을 넘김).
+    """
     bin_path = shutil.which(config.AUTORAG_BIN)
     if not bin_path:
         raise SearchError(f"AutoRAG 실행 파일을 찾지 못함: {config.AUTORAG_BIN} (AUTORAG_BIN 확인)")
-    cmd = [bin_path, "search", query, "--config", str(config.AUTORAG_AGENT_CONFIG),
+    cmd = [bin_path, "search", query, "--config", str(config_path or config.AUTORAG_AGENT_CONFIG),
            "--json", "--top-k", str(TOP_K)]
     t = time.time()
     # 새 프로세스 그룹으로 띄워, 시간 초과 시 하위 프로세스(node)까지 한 번에 끝냄
