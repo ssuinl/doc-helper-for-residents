@@ -94,6 +94,6 @@ const md = (d) => {
 .tt { font-weight: 700; font-size: 15px; line-height: 1.35; }
 .ko { font-size: 12px; color: var(--sub); margin-top: 2px; }
 .right { text-align: right; flex: none; }
-.amt { font-weight: 600; margin-top: 4px; font-size: 15px; font-family: var(--mono); letter-spacing: -0.02em; }
-.amt small { font-weight: 400; color: var(--sub); font-size: 12px; }
+.amt { font-weight: 700; margin-top: 4px; font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
+.amt small { font-weight: 500; color: var(--sub); font-size: 12px; margin-left: 2px; }
 </style>
